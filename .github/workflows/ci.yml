@@ -91,13 +91,20 @@ jobs:
           cache: pnpm
       # Media and image tests in the unit tier run the real ffmpeg and ffprobe; the runner image does not ship them.
       - name: Media tools used by some engine tests
+        timeout-minutes: 15
         run: &install-media |
           # Both packages come from Ubuntu. Isolate this install from unrelated vendor feeds on hosted runners.
           sources=/etc/apt/sources.list.d/ubuntu.sources
           if [[ ! -s "$sources" ]]; then sources=/etc/apt/sources.list; fi
           [[ -s "$sources" ]] || { echo "::error::Missing Ubuntu package sources"; exit 1; }
           apt_options=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=- -o Acquire::Retries=3)
-          sudo apt-get "${apt_options[@]}" update --error-on=any
+          # This takes half a minute, but a mirror can stop answering without an error (it once held the step until the
+          # job's 30-minute limit). So the download has its own time limits, and three tries.
+          download() {
+            sudo timeout 90 apt-get "${apt_options[@]}" update --error-on=any &&
+              sudo timeout 180 apt-get "${apt_options[@]}" install -y --no-install-recommends --download-only ffmpeg poppler-utils
+          }
+          download || download || download
           sudo apt-get "${apt_options[@]}" install -y --no-install-recommends ffmpeg poppler-utils
       - run: pnpm install --frozen-lockfile
       - name: Domain packages
@@ -429,6 +436,7 @@ jobs:
           docker compose -f docker-compose.object-store-test.yml up -d --wait objects
           docker compose -f docker-compose.object-store-test.yml run --rm bucket
       - name: Media tools used by some engine tests
+        timeout-minutes: 15
         run: *install-media
       - run: pnpm install --frozen-lockfile
       - name: Engine tests on real services (shard ${{ matrix.shard }} of 4)
@@ -821,7 +829,7 @@ jobs:
           set -euo pipefail
           if docker compose config | grep -n 'ca.key\|\.self-host/ca'; then echo "the authority's key directory is mounted" >&2; exit 1; fi
           # From a container on the object store's network: the S3 port answers; the master, volume and filer ports do not.
-          probe() { docker run --rm --network mirabase_store curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93 -sk -o /dev/null -m 3 -w '%{http_code}' "$1" || true; }
+          probe() { docker run --rm --network mirabase_store curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c -sk -o /dev/null -m 3 -w '%{http_code}' "$1" || true; }
           [ "$(probe https://objects:8333/)" = 403 ]
           for port in 9333 8080 8888; do
             code=$(probe "http://objects:$port/"); [ "$code" = 000 ] || { echo "objects:$port answered $code" >&2; exit 1; }
