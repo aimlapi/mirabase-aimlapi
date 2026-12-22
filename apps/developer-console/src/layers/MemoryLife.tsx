@@ -231,8 +231,10 @@ function DownWeighting({ memories, marked, dreaming, onUndoRun, undoingRun, byId
   readonly byId: ReadonlyMap<string, Memory>
 }) {
   const { l, language } = useLayerText()
-  const quote = memories.filter((memory) => memory.dormant?.reason === "quote_missing").length
-  const unused = memories.filter((memory) => memory.dormant?.reason === "unused").length
+  // A closed or replaced memory can still carry its mark: only the ones the Dormant state counts are counted here.
+  const dormant = memories.filter((memory) => lifeStateOf(memory) === "dormant")
+  const quote = dormant.filter((memory) => memory.dormant?.reason === "quote_missing").length
+  const unused = dormant.filter((memory) => memory.dormant?.reason === "unused").length
   const run = dreaming?.runs.find((item) => item.view !== undefined)
   const view = run?.view
   const max = view === undefined ? 1 : Math.max(view.tokens_before, view.tokens_after, 1)

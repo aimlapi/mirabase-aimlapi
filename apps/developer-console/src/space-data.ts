@@ -213,10 +213,13 @@ export function withList(snapshot: Snapshot, list: MemoryList, state: ListState)
 
 /**
  * The memories of a snapshot with its history lists among them, each memory once. A memory in two lists changed state between
- * two reads; the history list has the later word, since a memory leaves the default list by being closed or rejected.
+ * two reads; the history list has the later word, since a memory leaves the default list by being closed or rejected. The
+ * default list has it where the last read of the history list failed (`unread`) and its own did not.
  */
-export function withHistory(lists: { readonly [List in MemoryList]?: readonly Memory[] | undefined } & Pick<Snapshot, "memories">): readonly Memory[] {
-  const history = HISTORY_LISTS.flatMap((list) => lists[list] ?? [])
+export function withHistory(lists: { readonly [List in MemoryList]?: readonly Memory[] | undefined } & Pick<Snapshot, "memories"> & { readonly unread?: Snapshot["unread"] | undefined }): readonly Memory[] {
+  const { unread = [] } = lists
+  const present = unread.includes("memories") ? new Set<string>() : new Set(lists.memories.map((memory) => memory.id))
+  const history = HISTORY_LISTS.flatMap((list) => (unread.includes(list) ? (lists[list] ?? []).filter((memory) => !present.has(memory.id)) : lists[list] ?? []))
   if (history.length === 0) return lists.memories
   const past = new Set(history.map((memory) => memory.id))
   return linkReplacements([...lists.memories.filter((memory) => !past.has(memory.id)), ...history])

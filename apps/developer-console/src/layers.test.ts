@@ -138,6 +138,10 @@ test("history joins the memories once each, and a memory in two lists is in the 
   assert.equal(withHistory(base), base.memories, "nothing read, nothing changed")
   const full = withHistory({ ...base, superseded: [memory("c", { status: "superseded" })], rejected: [memory("b", { status: "rejected" })] })
   assert.deepEqual(full.map((item) => [item.id, item.status]), [["a", "confirmed"], ["c", "superseded"], ["b", "rejected"]])
+  // A history list whose last read failed may hold a memory that is in effect again: the default list, read since, says so.
+  const older = { ...base, superseded: [memory("a", { status: "superseded" }), memory("c", { status: "superseded" })] }
+  assert.deepEqual(withHistory({ ...older, unread: ["superseded"] }).map((item) => [item.id, item.status]), [["a", "confirmed"], ["b", "candidate"], ["c", "superseded"]])
+  assert.deepEqual(withHistory({ ...older, unread: ["memories", "superseded"] }).map((item) => [item.id, item.status]), [["b", "candidate"], ["a", "superseded"], ["c", "superseded"]])
 })
 
 test("a lane ends where its memory ended, and runs to now only while the memory is in effect", () => {

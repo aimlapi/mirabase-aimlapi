@@ -203,6 +203,10 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
       }
     } catch (caught) {
       if (mine === generation.current) {
+        // What is held of the memory lists is from before this read, or nothing: no count is made exact from it. A list
+        // that a refresh has read since this read began is current.
+        const stale = (history ? MEMORY_LISTS : ["memories" as const]).filter((list) => listTurn.current[list] === turnsBefore[list])
+        setSnapshot((current) => stale.reduce((next, list) => withList(next, list, { ...listOf(next, list), failed: true }), current))
         setError(errorText(caught))
         setErrorCode(errorCodeOf(caught))
       }
@@ -287,8 +291,8 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
 
   // A copy kept from the Memory page holds history lists; a board that does not ask for them leaves them out. The joined
   // memories change only when a memory list does, not on every poll of the files: what reads from them is not asked again.
-  const { memories: current, superseded, rejected } = snapshot
-  const memories = useMemo(() => (history ? withHistory({ memories: current, superseded, rejected }) : current), [current, superseded, rejected, history])
+  const { memories: current, superseded, rejected, unread } = snapshot
+  const memories = useMemo(() => (history ? withHistory({ memories: current, superseded, rejected, unread }) : current), [current, superseded, rejected, unread, history])
   const shown = useMemo(() => ({ ...snapshot, memories }), [snapshot, memories])
   const stats = useMemo(() => statsOf(shown), [shown])
   const states = useMemo(() => lifeCounts(memories), [memories])

@@ -356,6 +356,47 @@ test("a failed read of the default list is the page's error with Retry, as befor
   await until("the counts", () => chips(host).length === 7 && counts(host)["Replaced"] === "3")
 })
 
+test("while a page that could not be read is asked for again, no count is an exact 0", async () => {
+  const options: EngineOptions = { fails: (query) => query.get("status") === null }
+  const { api } = engine(HISTORY, options)
+  const host = await mount(api, "/memory?view=list")
+  await until("the error", () => host.querySelector('[role="alert"]') !== null)
+  const again = gate()
+  delete options.fails
+  options.hold = () => again.wait
+  await click([...host.querySelectorAll("button")].find((item) => item.textContent?.trim() === "Retry") as unknown as Element)
+  await act(async () => { await pause(50) })
+  for (const [name, count] of Object.entries(counts(host))) assert.ok(count === "–" || count.endsWith("+"), `${name} ${count}`)
+  again.open()
+  await until("the counts", () => counts(host)["All states"] === "9")
+})
+
+test("a page read that fails leaves no count exact, and a list that a refresh has read meanwhile stays as it was read", async () => {
+  const options: EngineOptions = {}
+  const { api } = engine(HISTORY, options)
+  await probe(api, true)
+  const exact = [board?.memoryTally, board?.inEffectTally, board?.candidateTally]
+  assert.ok(exact.every((tally) => tally?.exact === true))
+  options.fails = (query) => query.get("status") === null
+  await act(async () => { board?.reload() })
+  await until("the error", () => board?.error !== "" && board?.loading === false)
+  assert.deepEqual([...(board?.snapshot.unread ?? [])].sort(), ["memories", "rejected", "superseded"])
+  assert.deepEqual([board?.memoryTally, board?.inEffectTally, board?.candidateTally], exact.map((tally) => ({ n: tally?.n, exact: false })))
+
+  // The page's read fails after a refresh that began later has read every list.
+  const late = gate()
+  delete options.fails
+  options.holdFiles = async () => { await late.wait; throw new Error("the connection was lost") }
+  await act(async () => { board?.reload() })
+  await act(async () => { board?.refreshMemories() })
+  await until("the refresh", () => board?.snapshot.unread === undefined)
+  assert.equal(board?.error, "", "the page's own read is still on its way")
+  late.open()
+  await until("the error", () => board?.error !== "")
+  assert.equal(board?.snapshot.unread, undefined)
+  assert.ok(board?.memoryTally.exact)
+})
+
 test("rejecting a candidate moves it to Rejected at once", async () => {
   const { api } = engine(HISTORY)
   const host = await open(api, "/memory?view=list&status=candidate")
@@ -1064,6 +1105,15 @@ test("the Lifecycle tab writes its other counts by the same rule: the lanes' tot
   // One state: its own count.
   await click(stateButton(host, "Replaced")!)
   assert.match(panelOf(host), /40 of 100\+ shown/u)
+})
+
+test("a closed memory that still carries a dormant mark is not counted among the dormant ones", async () => {
+  const mark = { dormant: { reason: "unused", since: "2026-11-20T00:00:00Z" } }
+  const { api } = engine([row("idle", "confirmed", "The office is in Bern", 5, mark), row("past", "superseded", "The office was in Basel", 4, mark)])
+  const host = await mount(api, "/memory?tab=lifecycle")
+  await until("the states", () => /Dormant\s*1/u.test(panelOf(host)) && /Closed\s*1/u.test(panelOf(host)))
+  assert.match(panelOf(host), /Marked dormant\s*1(?!\d|\+)/u)
+  assert.match(panelOf(host), /Not served for 90 days\s*1(?!\d|\+)/u)
 })
 
 test("the Lifecycle tab writes exact counts once every list is read to its end", async () => {

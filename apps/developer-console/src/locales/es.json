@@ -1042,7 +1042,7 @@
     "status.candidate.hint": "Extraída, aún sin confirmar.",
     "status.dormant.hint": "Se conserva y se puede buscar, pero queda fuera de MEMORY.md.",
     "status.replaced.hint": "La reemplazó un valor más reciente.",
-    "status.superseded.hint": "Fusionada en otra memoria o ya no vigente.",
+    "status.superseded.hint": "Fusionada en otra memoria o ya no es cierta.",
     "status.rejected.hint": "Considerada incorrecta, se conserva en el historial.",
     "status.forgotten.hint": "Retirada a solicitud de un usuario.",
     "status.all": "Todos los estados",
