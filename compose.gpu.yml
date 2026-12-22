@@ -9,7 +9,7 @@
 # (.devops/cuda.Dockerfile) installs curl and puts llama-server at /app, as in the CPU image.
 services:
   embeddings:
-    image: ${MIRABASE_EMBED_GPU_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:9fc5d9d600536164b454a6594d0444b5264c7fadf97950df5023e78455419f01}
+    image: ${MIRABASE_EMBED_GPU_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:6d5152a83933fc808dc5e89f34839ad3fb3da41372d764382dafd2cb2e23565f}
     deploy:
       resources:
         reservations:
