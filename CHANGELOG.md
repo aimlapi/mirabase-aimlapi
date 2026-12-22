@@ -340,9 +340,9 @@ Template for each release. Keep the headings in this order and leave out the emp
   include them. A count by state is exact only once the lists it depends on are read to their end; before that it is a
   lower bound ("100+"), or "–" where it is not even that. After a review, a correction or a forget every list is read
   again from its start. A superseded or rejected list that cannot be read, and any list whose refresh fails, leaves the
-  rest of the page in place and is reported once, with Retry. While the last read of the memories has failed, the
-  memory counts of the Overview and of a file's card are those loaded before, with a "+". A search that cannot be read
-  says so and offers "Load more" to ask again, instead of "No memories match".
+  rest of the page in place and is reported once, with Retry. After a refresh of the memories fails, the Overview's
+  memory counts are those loaded before, with a "+", and so is a file card's count when its own read fails too. A
+  search that cannot be read says so and offers "Load more" to ask again, instead of "No memories match".
   A corrected memory names the one that replaced it where the API links the two: the correction names one memory, so
   another copy of the same statement can stay under "Closed". An action's answer that arrives after another memory
   was opened no longer changes which card is open.
