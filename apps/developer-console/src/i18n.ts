@@ -1400,6 +1400,7 @@ const en = {
   "memory.sources.count": "{n} {n|source|sources}",
   "memory.mergedInto": "Merged into",
   "memory.successor.notLoaded": "Successor not loaded",
+  "memory.unread": "Some memories could not be read, so the list and its counts may be incomplete.",
   "memory.validFrom": "Valid from",
   "memory.validTo": "Valid until",
   "forgotten.tab": "Forget requests",

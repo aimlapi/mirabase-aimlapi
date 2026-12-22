@@ -17,6 +17,7 @@ import { activityFeed, indexStatusOf, nextActionOf, pendingStateOf, type IndexSt
 import type { RequestLog } from "../observe/types.ts"
 import { factsOf, total } from "../processing.ts"
 import { useProcessing } from "../progress.tsx"
+import { isComplete } from "../space-data.ts"
 import { IconButton, PageHeader, RefreshMark, Skeleton, StateBlock, StatusLabel } from "../ui.tsx"
 import { SpaceMeta } from "../picker.tsx"
 import { sinceOf, useVisit } from "../visit.ts"
@@ -267,7 +268,7 @@ export function Overview({ api, session, demo, features }: { readonly api: Api; 
   const missed = useMemo(() => (since === undefined ? undefined : sinceSummary({
     after: since.at, until: visit.start, requests: agentRequests, language,
     entries: board.snapshot.entries, entriesComplete: board.snapshot.more.entries === undefined,
-    memories: board.snapshot.memories, memoriesComplete: board.snapshot.more.memories === undefined,
+    memories: board.snapshot.memories, memoriesComplete: isComplete(board.snapshot, "memories"),
   })), [since, visit.start, agentRequests, language, board.snapshot])
   // Back in a tab left open for a while: a new visit, so the page reads everything again.
   const visited = useRef(visit.start)

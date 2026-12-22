@@ -6,7 +6,7 @@ import { historyOfDossier, historyOfListedVersions, historySteps, recentChanges,
 import { RELATION_ROW, relationCounts, relationGraph, relationRow } from "./layers/knowledge-relations.ts"
 import {
   axisTicks, DECAY_STYLE, decayOf, endedAt, extentOf, hasServing, laneOrder, LIFE_GLYPH, LIFE_STATES, LIFE_SWATCH, lifeColor, lifeCounts, lifeEvents,
-  laneEnd, lifeStateOf, maskSecrets, positionOf, ticksOf, valueChains,
+  laneEnd, lifeStateOf, listsRead, maskSecrets, positionOf, STATE_LISTS, stateTally, ticksOf, valueChains,
 } from "./layers/memory-life.ts"
 import { LAYER_STRINGS } from "./layers/strings.ts"
 import { EMPTY_SNAPSHOT, linkReplacements, withHistory, type Entry, type Memory } from "./space-data.ts"
@@ -135,9 +135,9 @@ test("a closed memory is linked to the value that holds now when only its succes
 
 test("history joins the memories once each, and a memory in two lists is in the one it moved to", () => {
   const base = { ...EMPTY_SNAPSHOT, memories: [memory("a"), memory("b", { status: "candidate" })] }
-  assert.equal(withHistory(base), base, "nothing read, nothing changed")
+  assert.equal(withHistory(base), base.memories, "nothing read, nothing changed")
   const full = withHistory({ ...base, superseded: [memory("c", { status: "superseded" })], rejected: [memory("b", { status: "rejected" })] })
-  assert.deepEqual(full.memories.map((item) => [item.id, item.status]), [["a", "confirmed"], ["c", "superseded"], ["b", "rejected"]])
+  assert.deepEqual(full.map((item) => [item.id, item.status]), [["a", "confirmed"], ["c", "superseded"], ["b", "rejected"]])
 })
 
 test("a lane ends where its memory ended, and runs to now only while the memory is in effect", () => {
@@ -382,4 +382,34 @@ test("the relation graph's rows: as drawn for a mouse; under a finger each fact'
   }
   // At 1.4 the mouse's 30-unit band would be 42 px: two more units make 44.
   assert.equal(relationRow(true, 1.4), 36)
+})
+
+test("memory-life: a state's count is exact, a lower bound or unknown, by how far its lists are read", () => {
+  const all = { more: {}, pending: [], failed: [], stale: [] }
+  assert.deepEqual(STATE_LISTS.superseded, ["superseded", "memories"], "a closed memory's successor can be in either list")
+  assert.deepEqual(stateTally("replaced", 3, all), { n: 3, exact: true })
+  assert.deepEqual(stateTally(undefined, 9, all), { n: 9, exact: true })
+  // More to read: a lower bound, except for Closed, whose memories become replaced ones when a successor is read.
+  const open = { ...all, more: { memories: "c" } }
+  assert.deepEqual(stateTally("in_effect", 100, open), { n: 100, exact: false })
+  assert.deepEqual(stateTally("replaced", 0, open), { n: 0, exact: false })
+  assert.equal(stateTally("superseded", 2, open), undefined)
+  assert.deepEqual(stateTally("rejected", 1, open), { n: 1, exact: true }, "its own list is read")
+  assert.deepEqual(stateTally(undefined, 103, open), { n: 103, exact: false })
+  // A list on its way: nothing is said of the states that need it, nor of every state together.
+  const pending = { ...all, pending: ["rejected" as const] }
+  assert.deepEqual([stateTally("rejected", 0, pending), stateTally(undefined, 4, pending), stateTally("in_effect", 4, pending)], [undefined, undefined, { n: 4, exact: true }])
+  // A list that failed and was never read: its states are unknown, and every state together is a lower bound.
+  const failed = { ...all, failed: ["superseded" as const] }
+  assert.deepEqual([stateTally("replaced", 0, failed), stateTally("superseded", 0, failed), stateTally(undefined, 5, failed)], [undefined, undefined, { n: 5, exact: false }])
+  // One that failed after it was read holds older rows, of which some may be gone: not even a lower bound.
+  assert.equal(stateTally(undefined, 5, { ...failed, stale: ["superseded"] }), undefined)
+
+  // An absent history list is on its way only where the board asks for it, and not once its read failed.
+  const held = { ...EMPTY_SNAPSHOT, rejected: [] }
+  assert.deepEqual(listsRead(held, true).pending, ["superseded"])
+  assert.deepEqual(listsRead(held, false).pending, [])
+  assert.deepEqual(listsRead({ ...held, unread: ["superseded"] }, true), { more: {}, pending: [], failed: ["superseded"], stale: [] })
+  const older = { ...held, memories: [memory("m1")], unread: ["memories" as const, "rejected" as const] }
+  assert.deepEqual(listsRead(older, true).stale, ["memories"], "a failed list that holds nothing has no row that could be gone")
 })

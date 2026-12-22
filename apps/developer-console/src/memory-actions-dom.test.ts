@@ -242,3 +242,71 @@ test("Esc in the Correct field closes only the form: the card stays open and the
   assert.equal(host.querySelector("textarea"), null, "the form closed")
   assert.equal(buttons(host, "Correct").length, 1)
 })
+
+test("an answer that arrives after the card was closed opens no card; the lists are still read again", async () => {
+  const { api } = fakeBackend()
+  let release: () => void = () => undefined
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const slow = { ...api, reviewMemory: async (...args: Parameters<typeof api.reviewMemory>) => { await held; return await api.reviewMemory(...args) } }
+  let changes = 0
+  const selected: unknown[] = []
+  const notices: unknown[] = []
+  const host = await mount("en", {
+    api: slow, space: SPACE, memory: memory("ent_a", "candidate", "Alpha"),
+    onChanged: () => { changes += 1 }, onSelect: (value: unknown) => { selected.push(value) }, notify: (notice: unknown) => { notices.push(notice) },
+  })
+  await act(async () => { await pause(20) })
+  await click(button(host, "Reject"))
+  act(() => { root?.unmount() })
+  root = undefined
+  await act(async () => { release(); await pause(50) })
+  await until("the notice", () => notices.length === 1)
+  assert.deepEqual(selected, [], "the closed card was opened again")
+  assert.equal(changes, 1)
+  document.body.innerHTML = '<main id="main" tabindex="-1"><div id="root"></div></main>'
+})
+
+test("an answer that arrives after the card moved on to another memory changes no selection; the lists are still read again", async () => {
+  for (const action of ["Reject", "Correct", "Forget"] as const) {
+    const { api } = fakeBackend()
+    let release: () => void = () => undefined
+    const held = new Promise<void>((resolve) => { release = resolve })
+    const slow = {
+      ...api,
+      reviewMemory: async (...args: Parameters<typeof api.reviewMemory>) => { await held; return await api.reviewMemory(...args) },
+      correctMemory: async (...args: Parameters<typeof api.correctMemory>) => { await held; return await api.correctMemory(...args) },
+      forgetMemory: async (...args: Parameters<typeof api.forgetMemory>) => { await held; return await api.forgetMemory(...args) },
+    }
+    let changes = 0
+    const selected: unknown[] = []
+    const notices: unknown[] = []
+    const props = (shown: ReturnType<typeof memory>) => ({
+      api: slow, space: SPACE, memory: shown,
+      onChanged: () => { changes += 1 }, onSelect: (value: unknown) => { selected.push(value) }, notify: (notice: unknown) => { notices.push(notice) },
+    })
+    const host = await mount("en", props(memory("ent_a", "candidate", "Alpha")))
+    await act(async () => { await pause(20) })
+    await click(button(host, action))
+    if (action === "Correct") {
+      const field = host.querySelector("textarea") as unknown as HTMLTextAreaElement
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set?.call(field, "Alpha two")
+        field.dispatchEvent(new Event("input", { bubbles: true }))
+      })
+      await click(button(host, "Save correction"))
+    }
+    if (action === "Forget") {
+      await pause(CONFIRM_GUARD_MS + 20)
+      await click(button(host, "Forget", ".confirm-panel"))
+    }
+    // Another row is opened before the answer.
+    await act(async () => { root?.render(withLanguage("en", createElement(MemoryActions, props(memory("ent_b", "candidate", "Beta"))))) })
+    await act(async () => { release(); await pause(50) })
+    await until(`the notice of ${action}`, () => notices.length === 1)
+    assert.deepEqual(selected, [], `${action}: the card stays on the memory it shows`)
+    assert.equal(changes, 1, `${action}: the lists are read again`)
+    act(() => { root?.unmount() })
+    root = undefined
+    document.body.innerHTML = '<main id="main" tabindex="-1"><div id="root"></div></main>'
+  }
+})

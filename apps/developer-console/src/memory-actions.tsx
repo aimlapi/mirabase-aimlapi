@@ -33,6 +33,15 @@ export function MemoryActions({ api, space, memory, onChanged, onSelect, notify 
   const [error, setError] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const forgetButton = useRef<HTMLButtonElement>(null)
+  const actions = useRef<HTMLDivElement>(null)
+  // The memory this card shows now (none once it is closed). An answer that arrives after the card moved on to another
+  // memory, or was closed, changes no selection: the lists are still read again and the notice is still shown.
+  const shown = useRef<string | undefined>(memory.id)
+  useEffect(() => {
+    shown.current = memory.id
+    return () => { shown.current = undefined }
+  }, [memory.id])
+  const stillShown = () => shown.current === memory.id
   useEffect(() => {
     setMode("idle")
     setText(memory.text)
@@ -59,7 +68,14 @@ export function MemoryActions({ api, space, memory, onChanged, onSelect, notify 
     }
   }
   const review = (decision: "confirm" | "reject") => run(async () => {
-    await api.reviewMemory(memory.id, decision)
+    const card = actions.current?.closest("aside")
+    const reviewed = await api.reviewMemory(memory.id, decision)
+    // The card shows the memory as the review left it: the lists read again may stop short of it (a search, a later page).
+    if (stillShown()) {
+      onSelect({ kind: "memory", id: reviewed.id, memory: reviewed })
+      // The button that was pressed is gone with the state it belonged to: focus stays in the card, on its heading.
+      if (card?.contains(document.activeElement) === true || document.activeElement === document.body) card?.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true })
+    }
     onChanged()
     notify({ text: t(`memory.done.${decision}`) })
   })
@@ -67,13 +83,13 @@ export function MemoryActions({ api, space, memory, onChanged, onSelect, notify 
     const corrected = await api.correctMemory(memory.id, text.trim())
     setMode("idle")
     onChanged()
-    onSelect({ kind: "memory", id: corrected.id, memory: corrected })
+    if (stillShown()) onSelect({ kind: "memory", id: corrected.id, memory: corrected })
     notify({ text: t("memory.done.correct") })
   })
   const forget = async () => {
     const receipt = await api.forgetMemory(memory.id)
     setMode("idle")
-    onSelect(undefined)
+    if (stillShown()) onSelect(undefined)
     onChanged()
     notify({
       text: t("memory.done.forget"),
@@ -85,7 +101,7 @@ export function MemoryActions({ api, space, memory, onChanged, onSelect, notify 
   const reasonId = `memory-perm-${memory.id}`
   return (
     <>
-      <div className="detail-actions">
+      <div ref={actions} className="detail-actions">
         {memory.status === "candidate" && (
           <>
             <button type="button" className="button button-small button-primary" disabled={busy || confirmReason !== undefined} aria-describedby={confirmReason === undefined ? undefined : reasonId} onClick={() => { void review("confirm") }}>{t("memory.confirm")}</button>

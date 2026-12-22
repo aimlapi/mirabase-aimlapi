@@ -2,7 +2,7 @@ import type { AgentKeyRequest, IssuedAgentKey } from "./connect-agent.ts"
 import type { MetadataScope } from "./metadata-scope.ts"
 import type { OnboardingState, ServerStep } from "./onboarding.ts"
 import type { SpaceProcessingSummary } from "./processing.ts"
-import { MEMORY_LISTS, type Entry, type KnowledgeState, type ListKind, type Memory, type MemoryList, type Snapshot, type TreeItem } from "./space-data.ts"
+import { HISTORY_LISTS, MEMORY_LISTS, type Entry, type HistoryList, type KnowledgeState, type ListKind, type Memory, type MemoryList, type Snapshot, type TreeItem } from "./space-data.ts"
 import type { RequestLog, RequestLogFilters, RequestLogPage, RetrievalTrace } from "./observe/types.ts"
 
 export type AuthConfig = {
@@ -342,6 +342,8 @@ export type { ListKind } from "./space-data.ts"
 
 /** 一批：读到的这些，和接着读要用的游标（读完了就没有）。 */
 export type Batch<T> = { readonly items: readonly T[]; readonly next?: string }
+/** One page of a memory search over every list (`findMemories`). `unread`: the lists that could not be read for it. */
+export type MemoryFind = Page<Memory> & { readonly unread?: readonly MemoryList[] }
 
 /** 在服务端筛 Entry：`q` 比标题和路径，`state` 比处理状态（`GET /v2/entries?q=&state=`）。 */
 export type EntryQuery = { readonly q?: string; readonly state?: KnowledgeState }
@@ -859,16 +861,34 @@ export function createApi(
      * 在服务端按正文找记忆（`GET /v2/memories?q=`，字面包含，不分大小写），每份列表一页 100 条。
      *
      * Every list is asked, the history ones too (`MEMORY_LISTS`), so a search finds a replaced memory as it finds one in
-     * effect. The cursor is this client's own: the cursors of the lists that have more, by list.
+     * effect. The cursor is this client's own: the cursors of the lists that have more, by list. A list that could not be
+     * read is named in `unread`; the search fails only when no list answers.
      */
-    findMemories: async (spaceId: string, q: string, cursor?: string): Promise<Page<Memory>> => {
+    findMemories: async (spaceId: string, q: string, cursor?: string): Promise<MemoryFind> => {
       const from = cursor === undefined ? undefined : JSON.parse(cursor) as Readonly<Partial<Record<MemoryList, string>>>
       const lists = MEMORY_LISTS.filter((list) => from === undefined || from[list] !== undefined)
-      const pages = await Promise.all(lists.map(async (list) => ({
-        list, page: await json<Page<Memory>>(pageQuery(`${listPath(list, spaceId)}&q=${encodeURIComponent(q)}`, from?.[list])),
-      })))
-      const next = Object.fromEntries(pages.flatMap(({ list, page }) => (page.next_cursor === undefined ? [] : [[list, page.next_cursor]])))
-      return { data: pages.flatMap(({ page }) => page.data), ...(Object.keys(next).length === 0 ? {} : { next_cursor: JSON.stringify(next) }) }
+      // Each list answers for itself: one that fails does not take the others' results with it.
+      const reads = await Promise.all(lists.map(async (list) => {
+        const at = from?.[list]
+        try {
+          return { list, at, page: await json<Page<Memory>>(pageQuery(`${listPath(list, spaceId)}&q=${encodeURIComponent(q)}`, at === "" ? undefined : at)) }
+        } catch (error) {
+          return { list, at, error: error as unknown }
+        }
+      }))
+      const answered = reads.flatMap((read) => (read.page === undefined ? [] : [{ list: read.list, page: read.page }]))
+      const failed = reads.filter((read) => read.page === undefined)
+      if (answered.length === 0 && failed[0] !== undefined) throw failed[0].error
+      // A list that failed keeps its place in the cursor ("" is its start), so the result has more and the next read asks it again.
+      const next = Object.fromEntries([
+        ...answered.flatMap(({ list, page }) => (page.next_cursor === undefined ? [] : [[list, page.next_cursor]])),
+        ...failed.map(({ list, at }) => [list, at ?? ""]),
+      ])
+      return {
+        data: answered.flatMap(({ page }) => page.data),
+        ...(Object.keys(next).length === 0 ? {} : { next_cursor: JSON.stringify(next) }),
+        ...(failed.length === 0 ? {} : { unread: failed.map(({ list }) => list) }),
+      }
     },
     /** 因用户要求遗忘的条目：生效中的遗忘请求和它退役的记忆，一页 100 条。 */
     listForgetRequests: (spaceId: string, cursor?: string) => json<Page<ForgetRequest>>(pageQuery(
@@ -1012,13 +1032,15 @@ export function createApi(
      * 这三条是数据面的只读接口，登录会话要在服务端的白名单里才读得到；读不到时抛 `api_key_required`。
      *
      * `history`: also the memories the default list leaves out (`HISTORY_LISTS`), one page of each. Only the Memory page
-     * asks for them: each is a list query of its own on the server.
+     * asks for them: each is a list query of its own on the server. One of them failing does not fail the snapshot.
      */
     snapshot: async (spaceId: string, options: { readonly history?: boolean } = {}): Promise<Snapshot> => {
       const read = <K extends ListKind>(kind: K) => readBatch<ListItem<K>>((cursor) => json(pageQuery(listPath(kind, spaceId), cursor)), undefined, batchPages(kind))
+      // A history list that fails is left out and named in `unread`: the lists that were read are still shown.
+      const past = (kind: HistoryList) => read(kind).catch(() => undefined)
       const [tree, entries, memories, superseded, rejected] = await Promise.all([
         read("tree"), read("entries"), read("memories"),
-        ...(options.history === true ? [read("superseded"), read("rejected")] as const : []),
+        ...(options.history === true ? [past("superseded"), past("rejected")] as const : []),
       ])
       const more = {
         ...(tree.next === undefined ? {} : { tree: tree.next }),
@@ -1027,9 +1049,11 @@ export function createApi(
         ...(superseded?.next === undefined ? {} : { superseded: superseded.next }),
         ...(rejected?.next === undefined ? {} : { rejected: rejected.next }),
       }
+      const unread = options.history === true ? HISTORY_LISTS.filter((list) => (list === "superseded" ? superseded : rejected) === undefined) : []
       return {
         tree: tree.items, entries: entries.items, memories: memories.items,
         ...(superseded === undefined ? {} : { superseded: superseded.items }), ...(rejected === undefined ? {} : { rejected: rejected.items }),
+        ...(unread.length === 0 ? {} : { unread }),
         more, truncated: Object.keys(more).length > 0,
       }
     },

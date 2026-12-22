@@ -14,9 +14,11 @@ export type Finder<T> = {
   readonly items: readonly T[]
   readonly loading: boolean
   readonly error: string
+  /** There is a page still to read: the next one, or the one whose read failed (`error`), the first included. */
   readonly hasMore: boolean
   /** 找到了几个：还有下一页时只是下限。 */
   readonly found: Tally
+  /** Reads the page still to read; after a failure that is the page that failed. */
   readonly loadMore: () => void
 }
 
@@ -71,12 +73,14 @@ export function useFinder<T>(load: ((cursor?: string) => Promise<Page<T>>) | und
   }, [active, key, fetchPage])
 
   if (!active) return undefined
+  // A page that could not be read is still to be read: the result is not all there is, and it can be asked for again.
+  const open = cursor !== undefined || error !== ""
   return {
     items,
     loading,
     error,
-    hasMore: cursor !== undefined,
-    found: tallyOf(items.length, cursor === undefined && !loading),
-    loadMore: () => { if (cursor !== undefined && !loading) void fetchPage(cursor, generation.current) },
+    hasMore: open,
+    found: tallyOf(items.length, !open && !loading),
+    loadMore: () => { if (open && !loading) void fetchPage(cursor, generation.current) },
   }
 }

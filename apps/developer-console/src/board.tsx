@@ -9,7 +9,7 @@ import { failureReasonText, FILE_STATE_LABEL, fileStateOf, stageOf, type Stage }
 import { formatBytes } from "./snippets.ts"
 import { ModalityIcon, parsedSummary } from "./pages/DataView.tsx"
 import {
-  appendUnique, duplicateGroups, EMPTY_SNAPSHOT, isLiveMemory, linkReplacements, MEMORY_LISTS, mergeEntries, modalityOf, sourceIds, statsOf, withHistory,
+  appendUnique, duplicateGroups, EMPTY_SNAPSHOT, isComplete, isLiveMemory, linkReplacements, listOf, MEMORY_LISTS, mergeEntries, modalityOf, sourceIds, statsOf, withHistory, withList,
   type Entry, type KnowledgeState, type Memory, type MemoryList, type Snapshot, type Stats, type TreeItem,
 } from "./space-data.ts"
 import { recordHref } from "./overview-model.ts"
@@ -57,13 +57,20 @@ export type Board = {
   readonly loadMore: (kind: ListKind) => void
   /** 正在接着读的那份列表。 */
   readonly loadingMore: ListKind | undefined
-  /** 从头重读一批记忆，换掉最前面那一段：处理还在提炼时，记忆的条数跟着变。 */
+  /**
+   * Reads every memory list the board holds again from its start, as many pages as it held (`REFRESH_PAGES` at most),
+   * and replaces each with what was read: after a review, a correction or a forget, and when processing moved on. A
+   * list that could not be read keeps what it held and is named in `snapshot.unread`.
+   */
   readonly refreshMemories: () => void
+  /** How many times `refreshMemories` was asked for: a search of the memories on the server reads again when it changes. */
+  readonly refreshes?: number
   /** 生效中的记忆和待确认的有几条：记忆列表没读完时只是已加载的那些，写成下限（“100+”）。 */
   readonly memoryTally: Tally
   /**
    * The Memory page's own "In effect" and "Candidate" figures (`lifeStateOf`): the Overview chain shows these, so its
-   * numbers are the ones the page it links to shows. A lower bound while the list is not read to the end.
+   * numbers are the ones the page it links to shows. A lower bound while the list is not read to the end. After a
+   * refresh that failed it is what was loaded before, marked inexact: some of it may be gone since.
    */
   readonly inEffectTally: Tally
   readonly candidateTally: Tally
@@ -99,8 +106,14 @@ onSpaceAccountChange(() => {
   keptBoards.clear()
   keptExtras = undefined
 })
+/** The most pages of 100 a refresh reads of one memory list; a list held further than that is cut back to them. */
+const REFRESH_PAGES = 5
+
 const keptKey = (spaceId: string) => `${spaceStoreOwner()}\u0000${spaceId}`
 const extrasOf = () => (keptExtras?.owner === spaceStoreOwner() ? keptExtras : undefined)
+
+/** Every list a board can hold. */
+const LISTS: readonly ListKind[] = ["tree", "entries", ...MEMORY_LISTS]
 
 export function useBoard(api: Api, options: { /** Read the memories no longer in effect too (`HISTORY_LISTS`). */ readonly history?: boolean } = {}): Board {
   const history = options.history === true
@@ -118,11 +131,26 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
   const [error, setError] = useState("")
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined)
   const [denied, setDenied] = useState(false)
+  const [loadingMore, setLoadingMore] = useState<ListKind | undefined>(undefined)
   const generation = useRef(0)
+  // The Space the board shows now: an action's answer, or an Undo, that belongs to another Space refreshes nothing here.
+  const shownSpace = useRef(spaceId)
+  shownSpace.current = spaceId
+  // Each list has a turn number, raised when a read replaces the list from its start. An answer made for an earlier
+  // turn of a list is not written into it: a "load more" continues the list it was asked on, and the page's own read
+  // of a memory list gives way to a refresh that began after it and has read that list.
+  const listTurn = useRef<Partial<Record<ListKind, number>>>({})
+  const replaced = useCallback((kinds: readonly ListKind[]) => {
+    for (const kind of kinds) listTurn.current[kind] = (listTurn.current[kind] ?? 0) + 1
+    setLoadingMore((current) => (current !== undefined && kinds.includes(current) ? undefined : current))
+  }, [])
+  // Refreshes asked for: of two, the one asked for later has the later word.
+  const refreshRun = useRef(0)
 
   const load = useCallback(async (wanted: string | undefined, options: { readonly force?: boolean } = {}) => {
     generation.current += 1
     const mine = generation.current
+    const turnsBefore = { ...listTurn.current }
     // A Space with a kept copy shows it while the new read runs: no skeletons, no blank page.
     const target = wanted ?? spaceState().currentId
     const keptBefore = target === undefined ? undefined : keptBoards.get(keptKey(target))
@@ -131,6 +159,8 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
       setSnapshot(keptBefore.snapshot)
     }
     setLoading(keptBefore === undefined)
+    // A "load more" still on its way belongs to the read before this one (`generation`): it is not waited for.
+    setLoadingMore(undefined)
     setError("")
     setErrorCode(undefined)
     // The Space's own lists are read beside the list of Spaces and keys, not after them: one round trip less on
@@ -157,9 +187,14 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
       try {
         const next = await (early !== undefined && early.id === space.id ? early.read : api.snapshot(space.id, { history }))
         if (mine !== generation.current) return
-        setSnapshot(next)
+        // A memory list that a refresh has read since this read began stays as the refresh left it: that read is the
+        // later one. Every other list is this read's, and a "load more" asked for on the kept copy of one is dropped.
+        // (Where the Space read is not the one that was shown, no list held is its own.)
+        const refreshed = target === undefined || space.id === target ? MEMORY_LISTS.filter((list) => listTurn.current[list] !== turnsBefore[list]) : []
+        replaced(LISTS.filter((kind) => !(refreshed as readonly ListKind[]).includes(kind)))
+        setSnapshot((current) => refreshed.reduce((merged, list) => withList(merged, list, listOf(current, list)), next))
         setDenied(false)
-        keptBoards.set(keptKey(space.id), { snapshot: next })
+        if (refreshed.length === 0) keptBoards.set(keptKey(space.id), { snapshot: next })
       } catch (caught) {
         if (!(caught instanceof ApiError && caught.code === "api_key_required")) throw caught
         if (mine !== generation.current) return
@@ -174,7 +209,7 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
     } finally {
       if (mine === generation.current) setLoading(false)
     }
-  }, [api, errorText, history])
+  }, [api, errorText, history, replaced])
 
   useEffect(() => { void load(spaceId) }, [load])
   // Keep what the page has now (polls, "load more") for the next page that opens this Space.
@@ -190,61 +225,75 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
     })
   }, [])
 
-  const [loadingMore, setLoadingMore] = useState<ListKind | undefined>(undefined)
   const loadMore = useCallback((kind: ListKind) => {
     const cursor = snapshot.more[kind]
     if (spaceId === undefined || cursor === undefined || loadingMore !== undefined) return
     const mine = generation.current
+    const turn = listTurn.current[kind]
+    const live = () => mine === generation.current && turn === listTurn.current[kind]
     setLoadingMore(kind)
     setError("")
     api.more(kind, spaceId, cursor).then((batch) => {
-      if (mine !== generation.current) return
+      if (!live()) return
       setSnapshot((current) => {
+        if (kind !== "tree" && kind !== "entries") {
+          const { items, failed } = listOf(current, kind)
+          const held = appendUnique(items ?? [], batch.items as readonly Memory[])
+          return withList(current, kind, { items: held, failed, ...(batch.next === undefined ? {} : { next: batch.next }) })
+        }
         const more = { ...current.more }
         if (batch.next === undefined) delete more[kind]
         else more[kind] = batch.next
         const next = kind === "tree"
           ? { ...current, tree: appendUnique(current.tree, batch.items as readonly TreeItem[]) }
-          : kind === "entries"
-            ? { ...current, entries: appendUnique(current.entries, batch.items as readonly Entry[]) }
-            : { ...current, [kind]: appendUnique(current[kind] ?? [], batch.items as readonly Memory[]) }
+          : { ...current, entries: appendUnique(current.entries, batch.items as readonly Entry[]) }
         return { ...next, more, truncated: Object.keys(more).length > 0 }
       })
     }, (caught: unknown) => {
-      if (mine === generation.current) setError(errorText(caught))
+      if (live()) setError(errorText(caught))
     }).finally(() => {
-      if (mine === generation.current) setLoadingMore(undefined)
+      if (live()) setLoadingMore(undefined)
     })
   }, [api, spaceId, snapshot.more, loadingMore, errorText])
 
+  const [refreshes, setRefreshes] = useState(0)
+  const latest = useRef(snapshot)
+  latest.current = snapshot
   const refreshMemories = useCallback(() => {
-    if (spaceId === undefined) return
+    // Asked from a card or a notice drawn for another Space (the Space was switched since): its lists are not this Space's.
+    if (spaceId === undefined || spaceId !== shownSpace.current) return
     const mine = generation.current
+    refreshRun.current += 1
+    const run = refreshRun.current
+    setRefreshes(run)
     // A review, a correction or an edit moves a memory from the default list to a history list: they are read together.
     const lists: readonly MemoryList[] = history ? MEMORY_LISTS : ["memories"]
-    Promise.all(lists.map(async (list) => ({ list, batch: await api.more(list, spaceId) }))).then((reads) => {
-      if (mine !== generation.current) return
-      setSnapshot((current) => {
-        const more = { ...current.more }
-        let next = current
-        for (const { list, batch } of reads) {
-          const held = current[list] ?? []
-          const reachedEnd = batch.next === undefined
-          // 读到了末尾：这份列表一共就这些。没读到末尾时，原来接着读的位置不变。
-          if (reachedEnd) delete more[list]
-          else if (current.more[list] === undefined && held.length <= batch.items.length) more[list] = batch.next
-          next = { ...next, [list]: mergeEntries(held, batch.items, reachedEnd) }
-        }
-        return { ...next, more, truncated: Object.keys(more).length > 0 }
-      })
-    }, () => undefined)
-  }, [api, spaceId, history])
+    // From the start, as far as the list was held: a memory closed just now is as old as it was written, so it can be
+    // anywhere in its new list, and one page merged into the rest would leave it out and the count one short.
+    const pagesOf = (list: MemoryList) => Math.min(REFRESH_PAGES, Math.max(1, Math.ceil((latest.current[list]?.length ?? 0) / 100)))
+    void Promise.all(lists.map(async (list) => ({ list, batch: await api.more(list, spaceId, undefined, pagesOf(list)).catch(() => undefined) }))).then((reads) => {
+      // A refresh asked for later has the later word, whichever answers first.
+      // (A switch of the Space starts a read of its own, so `generation` answers for the Space too.)
+      if (mine !== generation.current || run !== refreshRun.current) return
+      // Each list stands on its own: one that was read replaces what was held, and a "load more" on its way for it is
+      // dropped; one that failed keeps what it held, and is said to be unread.
+      replaced(reads.flatMap(({ list, batch }) => (batch === undefined ? [] : [list])))
+      setSnapshot((current) => reads.reduce(
+        (next, { list, batch }) => withList(next, list, batch === undefined ? { ...listOf(next, list), failed: true } : { ...batch, failed: false }),
+        current,
+      ))
+    })
+  }, [api, spaceId, history, replaced])
 
-  // A copy kept from the Memory page holds history lists; a board that does not ask for them leaves them out.
-  const shown = useMemo(() => (history ? withHistory(snapshot) : snapshot), [snapshot, history])
+  // A copy kept from the Memory page holds history lists; a board that does not ask for them leaves them out. The joined
+  // memories change only when a memory list does, not on every poll of the files: what reads from them is not asked again.
+  const { memories: current, superseded, rejected } = snapshot
+  const memories = useMemo(() => (history ? withHistory({ memories: current, superseded, rejected }) : current), [current, superseded, rejected, history])
+  const shown = useMemo(() => ({ ...snapshot, memories }), [snapshot, memories])
   const stats = useMemo(() => statsOf(shown), [shown])
-  const states = useMemo(() => lifeCounts(shown.memories), [shown])
-  const memoriesComplete = snapshot.more.memories === undefined
+  const states = useMemo(() => lifeCounts(memories), [memories])
+  // The board's own three counts are of the default list.
+  const memoriesComplete = isComplete(snapshot, "memories")
   return {
     api,
     spaces,
@@ -276,6 +325,7 @@ export function useBoard(api: Api, options: { /** Read the memories no longer in
     loadMore,
     loadingMore,
     refreshMemories,
+    refreshes,
     // What is loaded: the total once the list is read to its end, a lower bound ("100+") before. The board does not read
     // further pages only to count them (each is a full list query on the server); the next page is read on scroll.
     memoryTally: tallyOf(stats.memories, memoriesComplete),
@@ -632,9 +682,11 @@ function FileDetail({ board, selection, onSelect, close, heading, card, action, 
   const { processing, reset } = useEntryProcessing(actions?.api, entry)
   const related = useMemo(() => relatedFiles(snapshot, selection.id), [snapshot, selection.id])
   if (entry === undefined) return null
-  // Asked by file when it could be; else the memories loaded for the Space, which may stop short of all of them.
-  const cited = asked?.memories ?? snapshot.memories.filter((memory) => sourceIds(memory).includes(entry.id))
-  const citedMore = asked === undefined ? snapshot.more.memories !== undefined : asked.more
+  // Asked by file when it could be; else the memories loaded for the Space, which may stop short of all of them. Either
+  // way candidates and confirmed ones only, as the engine lists them by file: the Memory page's board holds the ended too.
+  const cited = (asked?.memories ?? snapshot.memories.filter((memory) => sourceIds(memory).includes(entry.id)))
+    .filter((memory) => memory.status === "candidate" || memory.status === "confirmed")
+  const citedMore = asked === undefined ? !isComplete(snapshot, "memories") : asked.more
   const modality = modalityOf(entry)
   const parsed = parsedSummary(entry.knowledge.parsed, modality, t, language)
   const stage = stageOf(entry.knowledge.state, processing)
@@ -781,7 +833,8 @@ export function Detail({ board, selection, onSelect, action, confirm, footer, no
   const { older, successor } = memoryNeighbours(snapshot.memories, memory)
   const successorState = successor === undefined ? undefined : snapshot.memories.find((item) => item.id === successor.id)
   // A memory that has ended points at what took over: the newer value, or the memory it was merged into. The service
-  // names no successor for some closed memories; "not loaded" is said only while there is more to load.
+  // names no successor for some closed memories: for a closed one "not loaded" is said only while there is more to
+  // load. A replaced one that names none always says it.
   const ended = state === "replaced" || (state === "superseded" && snapshot.more.memories !== undefined)
   return (
     <aside className="detail" aria-label={t("detail.memory")} {...cardProps}>

@@ -1394,6 +1394,7 @@
     "memory.sources.count": "{n} 个来源",
     "memory.mergedInto": "已并入",
     "memory.successor.notLoaded": "新记忆未加载",
+    "memory.unread": "无法读取部分记忆，列表和计数可能不完整。",
     "memory.validFrom": "有效期起",
     "memory.validTo": "有效期止",
     "forgotten.tab": "遗忘请求",

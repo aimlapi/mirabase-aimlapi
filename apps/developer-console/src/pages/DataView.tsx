@@ -26,7 +26,7 @@ import {
 } from "../space-data.ts"
 import { tallyOf, tallyText, type Tally } from "../tally.ts"
 import { ErrorState, IconButton, PageHeader, RefreshMark, Skeleton, StateBlock, Time, useErrorText } from "../ui.tsx"
-import { lifeStateOf, type LifeState } from "../layers/memory-life.ts"
+import { lifeStateOf, listsRead, STATE_LISTS, stateTally, type LifeState } from "../layers/memory-life.ts"
 import { isSystemFolderName, isSystemPath } from "../layers/file-history.ts"
 import { NextLink } from "../modules/kit/AppLink.tsx"
 import { GetStartedEmpty } from "../modules/kit/GetStartedEmpty.tsx"
@@ -657,12 +657,17 @@ export function ListFoot({ text, note, board, kind, auto = false }: {
 }
 
 /** 服务端搜索结果下面一行：找到几个（还有下一页时写成“100+”），能接着往下翻。 */
-export function FinderFoot<T>({ finder, text }: { readonly finder: Finder<T>; readonly text: string }) {
+export function FinderFoot<T>({ finder, text, note }: {
+  readonly finder: Finder<T>; readonly text: string
+  /** What the result leaves out, when a part of it could not be read. */
+  readonly note?: string | undefined
+}) {
   const { t } = useI18n()
   return (
     <div className="view-foot" role="status" aria-live="polite">
       {finder.loading && finder.items.length === 0 ? <span>{t("search.server")}</span> : <span>{text}</span>}
       {finder.error !== "" && <span className="note-error">{finder.error}</span>}
+      {note !== undefined && finder.error === "" && <span className="note-error">{note}</span>}
       {finder.hasMore && (
         <button type="button" className="button button-small button-quiet" disabled={finder.loading} aria-busy={finder.loading} onClick={finder.loadMore}>
           {t("common.more")}
@@ -787,14 +792,10 @@ const MEMORY_FILTERS: readonly (readonly [MemoryFilter, LifeState | undefined])[
   ["in_effect", "in_effect"], ["candidate", "candidate"], ["dormant", "dormant"], ["replaced", "replaced"], ["closed", "superseded"], ["rejected", "rejected"], ["all", undefined],
 ]
 
-/**
- * The lists each state is read from (`MEMORY_LISTS`), in the order "Load more" reads them. A replaced value is in the
- * default list (confirmed, with an end date) or closed; and which of the closed ones count as replaced can depend on the
- * memory that took over. So those two states are counted exactly only once both lists are read.
- */
-const LISTS_OF: Readonly<Record<MemoryFilter, readonly MemoryList[]>> = {
-  in_effect: ["memories"], candidate: ["memories"], dormant: ["memories"],
-  replaced: ["superseded", "memories"], closed: ["superseded", "memories"], rejected: ["rejected"], all: MEMORY_LISTS,
+/** The lists a filter's memories are read from (`STATE_LISTS`), in the order "Load more" reads them. */
+function listsOf(filter: MemoryFilter): readonly MemoryList[] {
+  const state = MEMORY_FILTERS.find(([id]) => id === filter)?.[1]
+  return state === undefined ? MEMORY_LISTS : STATE_LISTS[state]
 }
 
 function inFilter(filter: MemoryFilter, memory: Memory): boolean {
@@ -868,7 +869,9 @@ function memoryFootText(t: Translate, language: Language, complete: boolean, sea
  * （`GET /v2/memories?q=`），图和表只画搜到的那些；种类筛选只作用于已加载的。
  *
  * The replaced, closed and rejected ones are lists of their own (`HISTORY_LISTS`), so a state is counted exactly, and
- * "Load more" ends, when the lists it is read from (`LISTS_OF`) are read to their end.
+ * "Load more" ends, when the lists it is read from (`STATE_LISTS`) are read to their end. A count is written by
+ * `stateTally`: exact, a lower bound, or "–". Each list stands on its own: one that could not be read leaves the states
+ * that need it at "–" and the others as they are, and the page says so once, above the tabs.
  */
 export function MemoryGraph({ board, selection, onSelect, loading = false }: {
   readonly board: Board
@@ -886,10 +889,10 @@ export function MemoryGraph({ board, selection, onSelect, loading = false }: {
   const setFilter = (next: MemoryFilter) => { setFilterState(next); writeParam("filter", undefined); writeParam("status", next === "in_effect" ? undefined : next) }
   const setQuery = (next: string) => { setQueryState(next); writeParam("q", next === "" ? undefined : next) }
   // The history lists are read with the rest; on a copy kept from another page they are still on their way.
-  const unread = (id: MemoryFilter) => board.historyUnread === true && LISTS_OF[id].some((list) => list !== "memories")
-  const historyLoading = board.historyUnread === true && board.error === ""
-  const readToEnd = (id: MemoryFilter) => !unread(id) && LISTS_OF[id].every((list) => snapshot.more[list] === undefined)
-  const complete = readToEnd("all")
+  const lists = useMemo(() => listsRead(snapshot, board.historyUnread === true), [snapshot, board.historyUnread])
+  const unread = (id: MemoryFilter) => listsOf(id).some((list) => lists.pending.includes(list))
+  const historyLoading = lists.pending.length > 0 && board.error === ""
+  const complete = stateTally(undefined, 0, lists)?.exact === true
   const spaceId = board.space?.id
   const setView = (next: MemoryView) => { setChosenView(next); writeParam("view", next); storeMemoryView(spaceId, next) }
   // The default view is decided once per Space, on its first frame, and never flips when the memories arrive
@@ -901,18 +904,35 @@ export function MemoryGraph({ board, selection, onSelect, loading = false }: {
     setDefaultView({ space: spaceId, view: storedMemoryView(spaceId) ?? (opensOnList ? "list" : "graph") })
   }
   const trimmed = query.trim()
+  // The search is asked again after a review, a correction or a forget (`refreshes`): its rows are the server's, and
+  // the one just changed has another state or is gone.
+  const searchKey = `${spaceId ?? ""}|${trimmed}|${String(board.refreshes ?? 0)}`
+  // The search whose last page left a list out because it could not be read: its result is not all there is.
+  const [searchUnread, setSearchUnread] = useState<string | undefined>(undefined)
   const finder = useFinder<Memory>(
-    !complete && !historyLoading && spaceId !== undefined && trimmed !== "" ? (cursor) => board.api.findMemories(spaceId, trimmed, cursor) : undefined,
-    `${spaceId ?? ""}|${trimmed}`,
+    !complete && !historyLoading && spaceId !== undefined && trimmed !== ""
+      ? async (cursor) => {
+        const page = await board.api.findMemories(spaceId, trimmed, cursor)
+        setSearchUnread((current) => (page.unread !== undefined ? searchKey : current === searchKey ? undefined : current))
+        return page
+      }
+      : undefined,
+    searchKey,
   )
+  const searchPartial = finder !== undefined && searchUnread === searchKey
   const needle = trimmed.toLowerCase()
   // With everything loaded the search runs here, on the memory text, and narrows what the chips count, the graph draws
   // and the list shows, as the server search does when not everything is loaded. The kind filter narrows the same way.
+  // One memory once. The engine pages by `(created_at, id)`, so a page repeats no row of the same list; but a memory
+  // closed or rejected between two pages is in the list it left, on a page already read, and in the one it moved to.
+  // It is kept as the later page gives it, and the filters and the foot count it once.
+  const foundItems = finder?.items
+  const unique = useMemo(() => (foundItems === undefined ? undefined : [...new Map(foundItems.map((memory) => [memory.id, memory])).values()]), [foundItems])
   const source = useMemo((): Snapshot => {
-    const found = finder !== undefined ? linkReplacements(finder.items, [...snapshot.memories, ...finder.items]) : needle === "" ? snapshot.memories : snapshot.memories.filter((memory) => memoryMatches(memory, needle))
+    const found = unique !== undefined ? linkReplacements(unique, [...snapshot.memories, ...unique]) : needle === "" ? snapshot.memories : snapshot.memories.filter((memory) => memoryMatches(memory, needle))
     const memories = kind === "" ? found : found.filter((memory) => memory.kind === kind)
     return memories === snapshot.memories ? snapshot : { ...snapshot, memories }
-  }, [snapshot, finder, needle, kind])
+  }, [snapshot, unique, needle, kind])
   const kinds = useMemo(() => [...new Set(snapshot.memories.map((memory) => memory.kind))].sort(), [snapshot.memories])
   const shown = useCallback((memory: Memory) => inFilter(filter, memory), [filter])
   const graph = useMemo(() => buildMemoryGraph(source, shown), [source, shown])
@@ -920,12 +940,29 @@ export function MemoryGraph({ board, selection, onSelect, loading = false }: {
     ? undefined
     : new Set(graph.nodes.filter((node) => node.kind === "memory").map((node) => node.id))), [graph, needle])
   const listed = useMemo(() => source.memories.filter(shown), [source, shown])
-  const counted = (id: MemoryFilter) => (finder === undefined ? readToEnd(id) : !finder.hasMore)
   const counts = useMemo(() => {
     const tally = new Map<MemoryFilter, number>()
     for (const [id] of MEMORY_FILTERS) tally.set(id, source.memories.filter((memory) => inFilter(id, memory)).length)
     return tally
   }, [source])
+  /** A filter's count as it may be written (`stateTally`); `undefined` is "–". */
+  const tallyFor = (id: MemoryFilter): Tally | undefined => {
+    const state = MEMORY_FILTERS.find(([item]) => item === id)?.[1]
+    const n = counts.get(id) ?? 0
+    const held = stateTally(state, n, lists)
+    if (finder === undefined) return held
+    // A search asks every list itself, so it counts what it found. Which closed memories count as replaced still
+    // depends on the memories that took over, and those are looked up among what the board holds.
+    // Where the search holds no closed memory without a named successor, none of them can move between the two states.
+    const linked = (state === "replaced" || state === "superseded") && (counts.get("closed") ?? 0) > 0
+    // A search that failed has a page still to read (`hasMore`), so it is never an exact "nothing found".
+    const exact = !finder.hasMore && !finder.loading && !searchPartial && (!linked || held?.exact === true)
+    return exact || state !== "superseded" ? tallyOf(n, exact) : undefined
+  }
+  const counted = (id: MemoryFilter) => tallyFor(id)?.exact === true
+  // A history list that was never read: a state read from it that has no row among what is loaded cannot be opened.
+  const closedOff = (id: MemoryFilter) => finder === undefined && id !== "all"
+    && listsOf(id).some((list) => list !== "memories" && lists.failed.includes(list) && snapshot[list] === undefined)
   const view: MemoryView = chosenView ?? defaultView.view
   const searching = finder?.loading === true && finder.items.length === 0
   const waiting = loading || searching || (historyLoading && unread(filter) && listed.length === 0)
@@ -956,15 +993,15 @@ export function MemoryGraph({ board, selection, onSelect, loading = false }: {
               // All seven chips are drawn from the first frame ("–" while loading), so the row never reflows;
               // once counted, a state with no memories is disabled rather than removed: not while its lists have more
               // to load ("0+"), since the older values a newer one replaced come last. The chips add up to All states.
-              const unknown = loading || (finder === undefined && unread(id))
-              const empty = !unknown && !searching && count === 0 && counted(id) && filter !== id
+              const tally = loading ? undefined : tallyFor(id)
+              const empty = count === 0 && (closedOff(id) || (tally?.exact === true && !searching && filter !== id))
               return (
                 <button
                   key={id} type="button" role="radio" aria-checked={filter === id} title={t(state === undefined ? "status.all.hint" : LIFE_HINT[state])}
                   disabled={empty}
                   onClick={() => { setFilter(id) }}
                 >
-                  {t(state === undefined ? "status.all" : LIFE_LABEL[state])}<span className="segments-count">{unknown ? "–" : tallyText(tallyOf(count, counted(id)), language)}</span>
+                  {t(state === undefined ? "status.all" : LIFE_LABEL[state])}<span className="segments-count">{tally === undefined ? "–" : tallyText(tally, language)}</span>
                 </button>
               )
             })}
@@ -1005,7 +1042,8 @@ export function MemoryGraph({ board, selection, onSelect, loading = false }: {
       {view === "list" && (waiting
         ? <div className="table-wrap memory-table-wrap" aria-busy="true"><PagePendingRows /></div>
         : none ?? <MemoryTable memories={listed} entries={snapshot.entries} selection={selection} onSelect={onSelect} />)}
-      {/* No totals footer under a no-match state, unless more of the list can still be loaded. */}
+      {/* No totals footer under a no-match state, unless more of the list can still be loaded. What a search could
+          not read is said in its foot, unless the line above the tabs already says it of the board's lists. */}
       {loading
         ? <div className="view-foot"><span>–</span></div>
         : none !== undefined && counted(filter)
@@ -1014,10 +1052,10 @@ export function MemoryGraph({ board, selection, onSelect, loading = false }: {
           ? (
             <ListFoot
               text={memoryFootText(t, language, complete, needle !== "", listed.length, snapshot.memories.length)} board={board}
-              kind={LISTS_OF[filter].find((list) => snapshot.more[list] !== undefined)} auto={view === "list"}
+              kind={listsOf(filter).find((list) => snapshot.more[list] !== undefined)} auto={view === "list"}
             />
           )
-          : <FinderFoot finder={finder} text={t("memories.found", { n: tallyText(finder.found, language) })} />}
+          : <FinderFoot finder={finder} text={t("memories.found", { n: tallyText(tallyOf(unique?.length ?? 0, finder.found.exact && !searchPartial), language) })} note={searchPartial && (snapshot.unread?.length ?? 0) === 0 ? t("memory.unread") : undefined} />}
     </>
   )
 }
@@ -1075,7 +1113,9 @@ export function LensBody({ lens, board, selection, onSelect, manages = true }: {
   if (lens === "memory") {
     // The chips, the search box and the graph frame are drawn from the first frame; only the numbers wait.
     if (board.denied) return <p className="muted board-empty">{t("board.denied.short")}</p>
-    if (!board.loading && snapshot.memories.length === 0 && snapshot.more.memories === undefined) return <MemoryEmpty hasFiles={snapshot.entries.length > 0} extracting={extractingFiles(snapshot.entries, 0)} manages={manages} />
+    // "No memories" waits for the history lists: a Space can hold nothing but replaced or rejected ones. A list whose
+    // last read failed may hold some too: the filters stay, under the line that says so.
+    if (!board.loading && board.historyUnread !== true && (snapshot.unread?.length ?? 0) === 0 && snapshot.memories.length === 0 && snapshot.more.memories === undefined) return <MemoryEmpty hasFiles={snapshot.entries.length > 0} extracting={extractingFiles(snapshot.entries, 0)} manages={manages} />
     return <MemoryGraph board={board} selection={selection} onSelect={onSelect} loading={board.loading} />
   }
   if (board.loading) return <FilesTableSkeleton />
@@ -1539,6 +1579,11 @@ export function DataView({ api, lens, session }: { readonly api: Api; readonly l
         action={refresh}
       />
       {!errorInBody && <BoardNotice board={board} />}
+      {memoryLens && !board.loading && board.error === "" && (board.snapshot.unread?.length ?? 0) > 0 && (
+        <p className="note note-error" role="alert">
+          {t("memory.unread")} <button type="button" className="button button-small button-quiet" onClick={board.reload}>{t("common.retry")}</button>
+        </p>
+      )}
       {!board.loading && board.error === "" && <SpaceNotice api={api} shared={shared} />}
       {filesLens && (
         <div className="segments view-tabs" role="tablist" aria-label={t("files.views")}>
@@ -1576,7 +1621,7 @@ export function DataView({ api, lens, session }: { readonly api: Api; readonly l
       {showLifecycle && board.space !== undefined && (
         <div id="memory-panel" role="tabpanel" aria-labelledby="tab-lifecycle">
           {readFailed ? failedBlock : <MemoryLife
-            api={api} space={board.space} memories={board.snapshot.memories} loading={board.loading || board.historyUnread === true} features={features} notify={setNotice} onChanged={board.reload}
+            api={api} space={board.space} memories={board.snapshot.memories} loading={board.loading} lists={listsRead(board.snapshot, board.historyUnread === true)} features={features} notify={setNotice} onChanged={board.reload}
             onOpenRequests={() => { switchMemoryTab("forgotten") }}
           />}
         </div>

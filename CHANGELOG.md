@@ -300,11 +300,18 @@ Template for each release. Keep the headings in this order and leave out the emp
   first"). It was the agent's own line, "I'll look it up first".
 - Console, on a phone: a memory cited by its own text and a long suggested question wrap instead of making the page wider
   than the screen, and the next step of an empty page is under its text, which had half a line beside it.
-- Console: the Memory page counts and opens memories that are no longer in effect. "Replaced", "Closed" and "Rejected"
-  always showed 0 and could not be selected, and "All states" left those memories out, because the page read only the
-  list `GET /v2/memories` gives without a `status`. It now reads the superseded and rejected lists too, a page of 100
-  each, and a corrected memory names the one that replaced it, as one replaced by an edit does. The page's search and
-  its Lifecycle counts include them.
+- Console: the Memory page counts and opens memories that are no longer in effect. "Closed" and "Rejected" always
+  showed 0 and could not be selected, "Replaced" left out the memories an edit of the source or a correction closed, and
+  "All states" left all of those out, because the page read only the list `GET /v2/memories` gives without a `status`.
+  It now reads the superseded and rejected lists too, a page of 100 each, and its search and its Lifecycle counts
+  include them. A count by state is exact only once the lists it depends on are read to their end; before that it is a
+  lower bound ("100+"), or "–" where it is not even that. After a review, a correction or a forget every list is read
+  again from its start, and a list that cannot be read leaves the rest of the page in place and is reported once, with
+  Retry. When a refresh of the memories fails, the Overview's memory counts are those loaded before, with a "+". A
+  search that cannot be read says so and offers "Load more" to ask again, instead of "No memories match".
+  A corrected memory names the one that replaced it where the API links the two: the correction names one memory, so
+  another copy of the same statement can stay under "Closed". An action's answer that arrives after another memory
+  was opened no longer changes which card is open.
 
 ### Security
 

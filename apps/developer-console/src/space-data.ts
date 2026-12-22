@@ -115,6 +115,11 @@ export type Snapshot = {
   /** The two history lists (`HISTORY_LISTS`). Absent where they were not read: only the Memory page asks for them. */
   readonly superseded?: readonly Memory[]
   readonly rejected?: readonly Memory[]
+  /**
+   * The memory lists whose last read failed. A history list never read is absent; one read before keeps what it held,
+   * which may no longer be current (`isComplete` is false for both).
+   */
+  readonly unread?: readonly MemoryList[]
   /** 还没读完的列表和接着读的游标。一次读 300 个，这不是 Space 的上限。 */
   readonly more: Readonly<Partial<Record<ListKind, string>>>
   /** 任何一份列表还没读完就为真：数出来的只是已加载的，界面不能把它当总数。 */
@@ -146,7 +151,8 @@ export function appendUnique<T extends { readonly id?: string; readonly path?: s
  * Names what took over from a closed memory where the engine names it only on the other side: a correction's new memory
  * carries `supersedes`, and the memory it closed has no `replaced_by` of its own. Follows the chain to the value that
  * holds now, as the engine does for an edit; a chain that ends in a memory no longer in effect names nothing. `among`
- * is where successors are looked up.
+ * is where successors are looked up. `supersedes` names one memory: where a correction also closed other copies of the
+ * statement, those name no successor and stay closed, since the API does not say what took over from them.
  */
 export function linkReplacements(memories: readonly Memory[], among: readonly Memory[] = memories): readonly Memory[] {
   const successors = new Map<string, Memory>()
@@ -171,14 +177,49 @@ export function linkReplacements(memories: readonly Memory[], among: readonly Me
 }
 
 /**
- * The snapshot with its history lists among its memories, each memory once. A memory in two lists changed state between
+ * What a board holds of one memory list: its rows (absent: never read), where its next page starts (absent: read to its
+ * end) and whether its last read failed. A refresh and a "load more" write one list at a time through `withList`, so they
+ * change the lists they read and no other; a page's own read replaces the snapshot. A count of one list alone is exact
+ * where `isComplete` says so; the Memory page's counts by state go through `listsRead` and `stateTally`.
+ */
+export type ListState = { readonly items?: readonly Memory[]; readonly next?: string; readonly failed: boolean }
+
+export function listOf(snapshot: Snapshot, list: MemoryList): ListState {
+  const items = snapshot[list]
+  const next = snapshot.more[list]
+  return { ...(items === undefined ? {} : { items }), ...(next === undefined ? {} : { next }), failed: snapshot.unread?.includes(list) === true }
+}
+
+/** Whether what is held of a memory list is all of it: read to its end, and the last read of it did not fail. */
+export function isComplete(snapshot: Snapshot, list: MemoryList): boolean {
+  const { next, failed } = listOf(snapshot, list)
+  return next === undefined && !failed
+}
+
+/** `snapshot` with one memory list as `state` has it. A read that failed gives `{ ...listOf(snapshot, list), failed: true }`. */
+export function withList(snapshot: Snapshot, list: MemoryList, state: ListState): Snapshot {
+  const more = { ...snapshot.more }
+  if (state.next === undefined) delete more[list]
+  else more[list] = state.next
+  const next: { -readonly [K in keyof Snapshot]: Snapshot[K] } = { ...snapshot, more, truncated: Object.keys(more).length > 0 }
+  if (list === "memories") next.memories = state.items ?? []
+  else if (state.items === undefined) delete next[list]
+  else next[list] = state.items
+  const unread = [...(snapshot.unread ?? []).filter((item) => item !== list), ...(state.failed ? [list] : [])]
+  if (unread.length === 0) delete next.unread
+  else next.unread = unread
+  return next
+}
+
+/**
+ * The memories of a snapshot with its history lists among them, each memory once. A memory in two lists changed state between
  * two reads; the history list has the later word, since a memory leaves the default list by being closed or rejected.
  */
-export function withHistory(snapshot: Snapshot): Snapshot {
-  const history = HISTORY_LISTS.flatMap((list) => snapshot[list] ?? [])
-  if (history.length === 0) return snapshot
+export function withHistory(lists: { readonly [List in MemoryList]?: readonly Memory[] | undefined } & Pick<Snapshot, "memories">): readonly Memory[] {
+  const history = HISTORY_LISTS.flatMap((list) => lists[list] ?? [])
+  if (history.length === 0) return lists.memories
   const past = new Set(history.map((memory) => memory.id))
-  return { ...snapshot, memories: linkReplacements([...snapshot.memories.filter((memory) => !past.has(memory.id)), ...history]) }
+  return linkReplacements([...lists.memories.filter((memory) => !past.has(memory.id)), ...history])
 }
 
 /** 同一份数据的三种看法，各用各的画法：文件库是列表，知识库是卡片墙，记忆是关系图。 */

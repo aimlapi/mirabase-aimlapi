@@ -1394,6 +1394,7 @@
     "memory.sources.count": "{n} {n|fuente|fuentes}",
     "memory.mergedInto": "Fusionada en",
     "memory.successor.notLoaded": "Sucesora no cargada",
+    "memory.unread": "No se pudieron leer algunas memorias; la lista y sus recuentos pueden estar incompletos.",
     "memory.validFrom": "Válida desde",
     "memory.validTo": "Válida hasta",
     "forgotten.tab": "Solicitudes de olvido",
