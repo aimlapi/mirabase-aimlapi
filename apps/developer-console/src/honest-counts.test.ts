@@ -189,13 +189,48 @@ test("memories: the board reads one page (100), never a page only to count them;
   assert.equal(zh("list.batch", { n: batchSize("memories") }), "列表一次加载 100 个，可继续加载。")
 })
 
-test("服务端搜索：带 q 和 state 打 /v2/entries，记忆带 q 打 /v2/memories，都按 100 一页", async () => {
+test("服务端搜索：带 q 和 state 打 /v2/entries，记忆带 q 打 /v2/memories 的每份列表，都按 100 一页", async () => {
   const { api, urls } = pagedBackend(450)
   const found = await api.findEntries("spc", { q: "f44", state: "failed" })
   assert.ok(urls.at(-1)?.startsWith("/v2/entries?space_id=spc&limit=100&q=f44&state=failed"))
   assert.ok(found.data.length > 0)
   await api.findMemories("spc", "50% done")
-  assert.equal(urls.at(-1), "/v2/memories?space_id=spc&limit=100&q=50%25%20done")
+  assert.deepEqual(urls.slice(-3), [
+    "/v2/memories?space_id=spc&limit=100&q=50%25%20done",
+    "/v2/memories?space_id=spc&limit=100&status=superseded&q=50%25%20done",
+    "/v2/memories?space_id=spc&limit=100&status=rejected&q=50%25%20done",
+  ])
+})
+
+test("memories: the history lists are read only where asked for, one page each, and a search pages each list on its own", async () => {
+  const sizes: Readonly<Record<string, number>> = { default: 40, superseded: 130, rejected: 100 }
+  const urls: string[] = []
+  const api = createApi("https://api.test", async (input) => {
+    const url = new URL(String(input))
+    urls.push(`${url.pathname}${url.search}`)
+    if (url.pathname !== "/v2/memories") return new Response(JSON.stringify({ data: [] }), { status: 200 })
+    const list = url.searchParams.get("status") ?? "default"
+    const from = Number(url.searchParams.get("cursor") ?? "0")
+    const size = sizes[list] ?? 0
+    const data = Array.from({ length: Math.min(100, size - from) }, (_, at) => ({ id: `${list}_${String(from + at)}`, status: list }))
+    return new Response(JSON.stringify({ data, ...(from + 100 < size ? { next_cursor: String(from + 100) } : {}) }), { status: 200 })
+  })
+  const plain = await api.snapshot("spc")
+  assert.equal(plain.superseded, undefined, "not asked for is not the same as none")
+  assert.equal(urls.filter((url) => url.startsWith("/v2/memories")).length, 1)
+  const full = await api.snapshot("spc", { history: true })
+  assert.deepEqual([full.memories.length, full.superseded?.length, full.rejected?.length], [40, 100, 100])
+  assert.deepEqual(full.more, { superseded: "100" })
+  const rest = await api.more("superseded", "spc", full.more.superseded!)
+  assert.deepEqual([rest.items.length, rest.next], [30, undefined])
+  assert.equal(urls.at(-1), "/v2/memories?space_id=spc&limit=100&status=superseded&cursor=100")
+
+  const first = await api.findMemories("spc", "x")
+  assert.equal(first.data.length, 240)
+  const before = urls.length
+  const second = await api.findMemories("spc", "x", first.next_cursor)
+  assert.deepEqual(urls.slice(before), ["/v2/memories?space_id=spc&limit=100&status=superseded&q=x&cursor=100"], "a list read to its end is not asked again")
+  assert.deepEqual([second.data.length, second.next_cursor], [30, undefined])
 })
 
 test("轮询读到的最前面几页整段换掉，更早加载的接在后面；读到了末尾就以它为准", () => {

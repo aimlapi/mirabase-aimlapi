@@ -3,8 +3,9 @@
  * it, and the chains of values that replaced one another. `MemoryLife.tsx` draws them; `layers.test.ts` tests them.
  *
  * Every state here is one the service records. Nothing is inferred from age alone:
- * - `replaced`: evidence-based memory set `valid_to` (a newer value of the same attribute took effect). Still confirmed.
- * - `superseded`: an edit of the source, or an approved consolidation, closed it.
+ * - `replaced`: another memory took over, and the service names it or dates it: a newer value of the same attribute
+ *   (`valid_to`, still confirmed), or a memory an edit of the source or a correction closed (`replaced_by`).
+ * - `superseded`: closed with no successor named: merged by an approved consolidation, or recorded as already past.
  * - `dormant`: dreaming marked it (`quote_missing` or `unused`). Left out of `MEMORY.md`, still searchable.
  * - `forgotten`: removed at a user's request or by `DELETE /v2/memories/{id}`. Gone from every read but this list.
  * Down-weighting by recency is ranking inside retrieval and is not reported per memory, so the decay encoding uses only
@@ -45,28 +46,27 @@ export function lifeColor(state: LifeState): string {
 export const ENDED_STATES: ReadonlySet<LifeState> = new Set<LifeState>(["replaced", "superseded", "rejected", "forgotten"])
 
 /**
- * When a memory left its state for good, as far as the service records it: `valid_to` for a replaced value, the
- * forget time for a forgotten one, and the last update for one closed or rejected. `undefined` for a memory in effect.
+ * When a memory left its state for good, as far as the service records it: the forget time for a forgotten one, and for
+ * the others `valid_to`, which closing a memory sets, else the last update. `undefined` for a memory in effect.
  */
 export function endedAt(memory: Pick<Memory, "valid_to" | "forgotten_at" | "updated_at">, state: LifeState): string | undefined {
   if (!ENDED_STATES.has(state)) return undefined
-  if (state === "replaced") return memory.valid_to
   if (state === "forgotten") return memory.forgotten_at ?? memory.updated_at
-  return memory.updated_at
+  return memory.valid_to ?? memory.updated_at
 }
 
 /** Where a memory's lane ends: the date it ended (`endedAt`, the date its label names), or now while it is in effect. */
-export function laneEnd(memory: Pick<Memory, "status" | "valid_to" | "dormant" | "forgotten_at" | "updated_at">, now = Date.now()): number {
+export function laneEnd(memory: Pick<Memory, "status" | "valid_to" | "replaced_by" | "dormant" | "forgotten_at" | "updated_at">, now = Date.now()): number {
   const ended = endedAt(memory, lifeStateOf(memory, now))
   const at = ended === undefined ? Number.NaN : Date.parse(ended)
   return Number.isFinite(at) ? Math.min(at, now) : now
 }
 
 /** The one state a memory is shown in. A forgotten or closed memory wins over a mark it may still carry. */
-export function lifeStateOf(memory: Pick<Memory, "status" | "valid_to" | "dormant" | "forgotten_at">, now = Date.now()): LifeState {
+export function lifeStateOf(memory: Pick<Memory, "status" | "valid_to" | "replaced_by" | "dormant" | "forgotten_at">, now = Date.now()): LifeState {
   if ((memory.status as string) === "forgotten" || memory.forgotten_at !== undefined) return "forgotten"
   if (memory.status === "rejected") return "rejected"
-  if (memory.status === "superseded") return "superseded"
+  if (memory.status === "superseded") return memory.replaced_by === undefined ? "superseded" : "replaced"
   if (memory.valid_to !== undefined && Date.parse(memory.valid_to) <= now) return "replaced"
   if (memory.dormant !== undefined) return "dormant"
   if (memory.status === "candidate") return "candidate"

@@ -1047,7 +1047,7 @@ const en = {
   "status.candidate.hint": "Extracted, not yet confirmed.",
   "status.dormant.hint": "Kept and searchable, left out of MEMORY.md.",
   "status.replaced.hint": "A newer value took over.",
-  "status.superseded.hint": "Merged into another memory.",
+  "status.superseded.hint": "Merged into another memory, or no longer true.",
   "status.rejected.hint": "Judged wrong, kept for history.",
   "status.forgotten.hint": "Removed at a user's request.",
   "status.all": "All states",

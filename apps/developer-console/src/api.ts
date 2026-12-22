@@ -2,7 +2,7 @@ import type { AgentKeyRequest, IssuedAgentKey } from "./connect-agent.ts"
 import type { MetadataScope } from "./metadata-scope.ts"
 import type { OnboardingState, ServerStep } from "./onboarding.ts"
 import type { SpaceProcessingSummary } from "./processing.ts"
-import type { Entry, KnowledgeState, ListKind, Memory, Snapshot, TreeItem } from "./space-data.ts"
+import { MEMORY_LISTS, type Entry, type KnowledgeState, type ListKind, type Memory, type MemoryList, type Snapshot, type TreeItem } from "./space-data.ts"
 import type { RequestLog, RequestLogFilters, RequestLogPage, RetrievalTrace } from "./observe/types.ts"
 
 export type AuthConfig = {
@@ -330,7 +330,7 @@ export const MEMORY_PAGES = 1
 
 /** How many pages one read of a board list takes: one for memories, `SNAPSHOT_PAGES` for the file lists. */
 export function batchPages(kind: ListKind): number {
-  return kind === "memories" ? MEMORY_PAGES : SNAPSHOT_PAGES
+  return kind === "tree" || kind === "entries" ? SNAPSHOT_PAGES : MEMORY_PAGES
 }
 
 /** How many items one read of a board list adds (`list.batch`). */
@@ -855,10 +855,21 @@ export function createApi(
       `/v2/entries?space_id=${encodeURIComponent(spaceId)}&limit=100${query.q === undefined ? "" : `&q=${encodeURIComponent(query.q)}`}${query.state === undefined ? "" : `&state=${query.state}`}`,
       cursor,
     )),
-    /** 在服务端按正文找记忆（`GET /v2/memories?q=`，字面包含，不分大小写），一页 100 条。 */
-    findMemories: (spaceId: string, q: string, cursor?: string) => json<Page<Memory>>(pageQuery(
-      `/v2/memories?space_id=${encodeURIComponent(spaceId)}&limit=100&q=${encodeURIComponent(q)}`, cursor,
-    )),
+    /**
+     * 在服务端按正文找记忆（`GET /v2/memories?q=`，字面包含，不分大小写），每份列表一页 100 条。
+     *
+     * Every list is asked, the history ones too (`MEMORY_LISTS`), so a search finds a replaced memory as it finds one in
+     * effect. The cursor is this client's own: the cursors of the lists that have more, by list.
+     */
+    findMemories: async (spaceId: string, q: string, cursor?: string): Promise<Page<Memory>> => {
+      const from = cursor === undefined ? undefined : JSON.parse(cursor) as Readonly<Partial<Record<MemoryList, string>>>
+      const lists = MEMORY_LISTS.filter((list) => from === undefined || from[list] !== undefined)
+      const pages = await Promise.all(lists.map(async (list) => ({
+        list, page: await json<Page<Memory>>(pageQuery(`${listPath(list, spaceId)}&q=${encodeURIComponent(q)}`, from?.[list])),
+      })))
+      const next = Object.fromEntries(pages.flatMap(({ list, page }) => (page.next_cursor === undefined ? [] : [[list, page.next_cursor]])))
+      return { data: pages.flatMap(({ page }) => page.data), ...(Object.keys(next).length === 0 ? {} : { next_cursor: JSON.stringify(next) }) }
+    },
     /** 因用户要求遗忘的条目：生效中的遗忘请求和它退役的记忆，一页 100 条。 */
     listForgetRequests: (spaceId: string, cursor?: string) => json<Page<ForgetRequest>>(pageQuery(
       `/v2/forget-requests?space_id=${encodeURIComponent(spaceId)}&limit=100`, cursor,
@@ -999,16 +1010,28 @@ export function createApi(
     /**
      * 一个 Space 的三样东西各读几页：目录树、Entry（带解析状态）、记忆（带出处）。
      * 这三条是数据面的只读接口，登录会话要在服务端的白名单里才读得到；读不到时抛 `api_key_required`。
+     *
+     * `history`: also the memories the default list leaves out (`HISTORY_LISTS`), one page of each. Only the Memory page
+     * asks for them: each is a list query of its own on the server.
      */
-    snapshot: async (spaceId: string): Promise<Snapshot> => {
+    snapshot: async (spaceId: string, options: { readonly history?: boolean } = {}): Promise<Snapshot> => {
       const read = <K extends ListKind>(kind: K) => readBatch<ListItem<K>>((cursor) => json(pageQuery(listPath(kind, spaceId), cursor)), undefined, batchPages(kind))
-      const [tree, entries, memories] = await Promise.all([read("tree"), read("entries"), read("memories")])
+      const [tree, entries, memories, superseded, rejected] = await Promise.all([
+        read("tree"), read("entries"), read("memories"),
+        ...(options.history === true ? [read("superseded"), read("rejected")] as const : []),
+      ])
       const more = {
         ...(tree.next === undefined ? {} : { tree: tree.next }),
         ...(entries.next === undefined ? {} : { entries: entries.next }),
         ...(memories.next === undefined ? {} : { memories: memories.next }),
+        ...(superseded?.next === undefined ? {} : { superseded: superseded.next }),
+        ...(rejected?.next === undefined ? {} : { rejected: rejected.next }),
       }
-      return { tree: tree.items, entries: entries.items, memories: memories.items, more, truncated: Object.keys(more).length > 0 }
+      return {
+        tree: tree.items, entries: entries.items, memories: memories.items,
+        ...(superseded === undefined ? {} : { superseded: superseded.items }), ...(rejected === undefined ? {} : { rejected: rejected.items }),
+        more, truncated: Object.keys(more).length > 0,
+      }
     },
   }
 }
@@ -1021,12 +1044,13 @@ const SUBTREE_PAGES = 100
 
 type ListItem<K extends ListKind> = K extends "tree" ? TreeItem : K extends "entries" ? Entry : Memory
 
-/** 三份列表各自的地址。都是一页 100 条，游标另拼。 */
+/** 每份列表各自的地址。都是一页 100 条，游标另拼。 */
 function listPath(kind: ListKind, spaceId: string): string {
   const space = encodeURIComponent(spaceId)
   if (kind === "tree") return `/v2/spaces/${space}/tree?recursive=true&limit=100`
   if (kind === "entries") return `/v2/entries?space_id=${space}&limit=100`
-  return `/v2/memories?space_id=${space}&limit=100`
+  // Without `status` the engine lists candidates and confirmed memories only; the history lists ask for theirs.
+  return `/v2/memories?space_id=${space}&limit=100${kind === "memories" ? "" : `&status=${kind}`}`
 }
 
 /** 从 `cursor`（不给就从头）读一批，交回接着读的游标。 */

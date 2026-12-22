@@ -9,8 +9,8 @@ import { failureReasonText, FILE_STATE_LABEL, fileStateOf, stageOf, type Stage }
 import { formatBytes } from "./snippets.ts"
 import { ModalityIcon, parsedSummary } from "./pages/DataView.tsx"
 import {
-  appendUnique, duplicateGroups, EMPTY_SNAPSHOT, isLiveMemory, mergeEntries, modalityOf, sourceIds, statsOf,
-  type Entry, type KnowledgeState, type Memory, type Snapshot, type Stats, type TreeItem,
+  appendUnique, duplicateGroups, EMPTY_SNAPSHOT, isLiveMemory, linkReplacements, MEMORY_LISTS, mergeEntries, modalityOf, sourceIds, statsOf, withHistory,
+  type Entry, type KnowledgeState, type Memory, type MemoryList, type Snapshot, type Stats, type TreeItem,
 } from "./space-data.ts"
 import { recordHref } from "./overview-model.ts"
 import { tallyOf, type Tally } from "./tally.ts"
@@ -29,7 +29,13 @@ export type Board = {
   readonly spaces: readonly Space[]
   readonly space: Space | undefined
   readonly setSpace: (id: string) => void
+  /** What was read. On a board with history, `memories` holds the replaced, closed and rejected ones too (`withHistory`). */
   readonly snapshot: Snapshot
+  /**
+   * The board asks for the history lists and has not read them yet (a copy kept from a page that does not ask for them,
+   * or a failed read): how many memories are replaced, closed or rejected is not known, which is not none.
+   */
+  readonly historyUnread?: boolean
   readonly stats: Stats
   readonly liveKeys: number
   /** The keys not revoked, as the first page of the key list has them; empty for a member (the list is 403). */
@@ -96,7 +102,8 @@ onSpaceAccountChange(() => {
 const keptKey = (spaceId: string) => `${spaceStoreOwner()}\u0000${spaceId}`
 const extrasOf = () => (keptExtras?.owner === spaceStoreOwner() ? keptExtras : undefined)
 
-export function useBoard(api: Api): Board {
+export function useBoard(api: Api, options: { /** Read the memories no longer in effect too (`HISTORY_LISTS`). */ readonly history?: boolean } = {}): Board {
+  const history = options.history === true
   const errorText = useErrorText()
   const shared = useSpaces(api)
   const spaces = shared.spaces ?? []
@@ -128,7 +135,7 @@ export function useBoard(api: Api): Board {
     setErrorCode(undefined)
     // The Space's own lists are read beside the list of Spaces and keys, not after them: one round trip less on
     // every open and every switch. Used only when the list confirms that Space; otherwise it is read again below.
-    const early = target === undefined ? undefined : { id: target, read: api.snapshot(target) }
+    const early = target === undefined ? undefined : { id: target, read: api.snapshot(target, { history }) }
     early?.read.catch(() => undefined)
     try {
       const [spaceList, keyPage] = await Promise.all([loadSpaces(api, { force: options.force === true }), adminOnly(api.listKeys())])
@@ -148,7 +155,7 @@ export function useBoard(api: Api): Board {
         return
       }
       try {
-        const next = await (early !== undefined && early.id === space.id ? early.read : api.snapshot(space.id))
+        const next = await (early !== undefined && early.id === space.id ? early.read : api.snapshot(space.id, { history }))
         if (mine !== generation.current) return
         setSnapshot(next)
         setDenied(false)
@@ -167,7 +174,7 @@ export function useBoard(api: Api): Board {
     } finally {
       if (mine === generation.current) setLoading(false)
     }
-  }, [api, errorText])
+  }, [api, errorText, history])
 
   useEffect(() => { void load(spaceId) }, [load])
   // Keep what the page has now (polls, "load more") for the next page that opens this Space.
@@ -200,7 +207,7 @@ export function useBoard(api: Api): Board {
           ? { ...current, tree: appendUnique(current.tree, batch.items as readonly TreeItem[]) }
           : kind === "entries"
             ? { ...current, entries: appendUnique(current.entries, batch.items as readonly Entry[]) }
-            : { ...current, memories: appendUnique(current.memories, batch.items as readonly Memory[]) }
+            : { ...current, [kind]: appendUnique(current[kind] ?? [], batch.items as readonly Memory[]) }
         return { ...next, more, truncated: Object.keys(more).length > 0 }
       })
     }, (caught: unknown) => {
@@ -213,21 +220,30 @@ export function useBoard(api: Api): Board {
   const refreshMemories = useCallback(() => {
     if (spaceId === undefined) return
     const mine = generation.current
-    api.more("memories", spaceId).then((batch) => {
+    // A review, a correction or an edit moves a memory from the default list to a history list: they are read together.
+    const lists: readonly MemoryList[] = history ? MEMORY_LISTS : ["memories"]
+    Promise.all(lists.map(async (list) => ({ list, batch: await api.more(list, spaceId) }))).then((reads) => {
       if (mine !== generation.current) return
       setSnapshot((current) => {
-        const reachedEnd = batch.next === undefined
         const more = { ...current.more }
-        // 读到了末尾：记忆一共就这些。没读到末尾时，原来接着读的位置不变。
-        if (reachedEnd) delete more.memories
-        else if (current.more.memories === undefined && current.memories.length <= batch.items.length) more.memories = batch.next
-        return { ...current, memories: mergeEntries(current.memories, batch.items, reachedEnd), more, truncated: Object.keys(more).length > 0 }
+        let next = current
+        for (const { list, batch } of reads) {
+          const held = current[list] ?? []
+          const reachedEnd = batch.next === undefined
+          // 读到了末尾：这份列表一共就这些。没读到末尾时，原来接着读的位置不变。
+          if (reachedEnd) delete more[list]
+          else if (current.more[list] === undefined && held.length <= batch.items.length) more[list] = batch.next
+          next = { ...next, [list]: mergeEntries(held, batch.items, reachedEnd) }
+        }
+        return { ...next, more, truncated: Object.keys(more).length > 0 }
       })
     }, () => undefined)
-  }, [api, spaceId])
+  }, [api, spaceId, history])
 
-  const stats = useMemo(() => statsOf(snapshot), [snapshot])
-  const states = useMemo(() => lifeCounts(snapshot.memories), [snapshot])
+  // A copy kept from the Memory page holds history lists; a board that does not ask for them leaves them out.
+  const shown = useMemo(() => (history ? withHistory(snapshot) : snapshot), [snapshot, history])
+  const stats = useMemo(() => statsOf(shown), [shown])
+  const states = useMemo(() => lifeCounts(shown.memories), [shown])
   const memoriesComplete = snapshot.more.memories === undefined
   return {
     api,
@@ -244,7 +260,8 @@ export function useBoard(api: Api): Board {
       }
       void load(id)
     },
-    snapshot,
+    snapshot: shown,
+    historyUnread: history && (snapshot.superseded === undefined || snapshot.rejected === undefined),
     stats,
     liveKeys: keys.length,
     keys,
@@ -420,7 +437,7 @@ export function MemorySources({ api, ids, entries, onSelect }: {
 /**
  * The memories next to one in its value chain: the older one it replaces (`supersedes`, or an old value whose
  * `replaced_by` points at it) and the one that took over from it (`replaced_by`, or a memory whose `supersedes` names
- * it: how a memory closed by consolidation finds its successor).
+ * it).
  */
 export function memoryNeighbours(memories: readonly Memory[], memory: Memory): { readonly older: Memory | undefined; readonly successor: { readonly id: string; readonly text: string } | undefined } {
   const older = (memory.supersedes === undefined ? undefined : memories.find((item) => item.id === memory.supersedes))
@@ -756,13 +773,16 @@ export function Detail({ board, selection, onSelect, action, confirm, footer, no
   const close = <button type="button" className="button button-small button-quiet detail-close" onClick={() => { if (beside === undefined) onSelect(undefined); else beside.onHide() }}>{t("common.close")}</button>
   if (selection.kind === "file") return <FileDetail board={board} selection={selection} onSelect={onSelect} close={close} heading={{ ref: title, id: titleId }} card={cardProps} action={action} confirm={confirm} footer={footer} asked={asked} inPreview={besidePreview} onKeyDown={hideOnEscape} />
 
-  const memory = snapshot.memories.find((item) => item.id === selection.id) ?? selection.memory
+  // A memory read by its id (a link to one the lists stop short of) is linked to its successor as the listed ones are.
+  const memory = snapshot.memories.find((item) => item.id === selection.id)
+    ?? (selection.memory === undefined ? undefined : linkReplacements([selection.memory], snapshot.memories)[0])
   if (memory === undefined) return null
   const state = lifeStateOf(memory)
   const { older, successor } = memoryNeighbours(snapshot.memories, memory)
   const successorState = successor === undefined ? undefined : snapshot.memories.find((item) => item.id === successor.id)
-  // A memory that has ended points at what took over: the newer value, or the memory it was merged into.
-  const ended = state === "replaced" || state === "superseded"
+  // A memory that has ended points at what took over: the newer value, or the memory it was merged into. The service
+  // names no successor for some closed memories; "not loaded" is said only while there is more to load.
+  const ended = state === "replaced" || (state === "superseded" && snapshot.more.memories !== undefined)
   return (
     <aside className="detail" aria-label={t("detail.memory")} {...cardProps}>
       <header><p className="detail-kind">{t("detail.memory")}</p>{close}</header>

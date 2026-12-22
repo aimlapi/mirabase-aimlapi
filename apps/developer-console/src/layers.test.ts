@@ -9,7 +9,7 @@ import {
   laneEnd, lifeStateOf, maskSecrets, positionOf, ticksOf, valueChains,
 } from "./layers/memory-life.ts"
 import { LAYER_STRINGS } from "./layers/strings.ts"
-import type { Entry, Memory } from "./space-data.ts"
+import { EMPTY_SNAPSHOT, linkReplacements, withHistory, type Entry, type Memory } from "./space-data.ts"
 
 const NOW = Date.parse("2026-12-04T00:00:00Z")
 const daysAgo = (days: number): string => new Date(NOW - days * 86_400_000).toISOString()
@@ -27,6 +27,8 @@ test("a memory's state follows what the service recorded, forgotten and closed f
   // A replacement that takes effect later is not yet a replacement.
   assert.equal(lifeStateOf(memory("a", { valid_to: new Date(NOW + 86_400_000).toISOString() }), NOW), "in_effect")
   assert.equal(lifeStateOf(memory("a", { status: "superseded" }), NOW), "superseded")
+  // Closed by an edit of its source: the service names the memory that took over, so it is a replaced value.
+  assert.equal(lifeStateOf(memory("a", { status: "superseded", valid_to: daysAgo(2), replaced_by: { id: "b", text: "b" } }), NOW), "replaced")
   assert.equal(lifeStateOf(memory("a", { status: "rejected" }), NOW), "rejected")
   assert.equal(lifeStateOf(memory("a", { forgotten_at: daysAgo(1) }), NOW), "forgotten")
   assert.equal(lifeStateOf(memory("a", { status: "forgotten" as Memory["status"] }), NOW), "forgotten")
@@ -67,6 +69,9 @@ test("an ended memory has an end date and no serving band; an active one has a b
   assert.equal(endedAt(memory("a", { valid_to: daysAgo(3) }), "replaced"), daysAgo(3))
   assert.equal(endedAt(memory("a", { forgotten_at: daysAgo(1) }), "forgotten"), daysAgo(1))
   assert.equal(endedAt(memory("a", { updated_at: daysAgo(4) }), "superseded"), daysAgo(4))
+  // Closing a memory sets `valid_to`; a distilled memory's `updated_at` stays the time it was written.
+  assert.equal(endedAt(memory("a", { valid_to: daysAgo(3), updated_at: daysAgo(30) }), "superseded"), daysAgo(3))
+  assert.equal(endedAt(memory("a", { valid_to: daysAgo(3), updated_at: daysAgo(30) }), "rejected"), daysAgo(3))
   assert.equal(endedAt(memory("a"), "in_effect"), undefined)
   assert.equal(endedAt(memory("a"), "dormant"), undefined)
 })
@@ -109,6 +114,30 @@ test("value chains run oldest to newest from replaced_by and supersedes, without
   const closed = memory("closed", { status: "superseded", valid_from: daysAgo(20), updated_at: daysAgo(7) })
   const after = memory("after", { valid_from: daysAgo(3), supersedes: "closed" })
   assert.equal(valueChains([after, closed], NOW)[0]?.steps[0]?.to, daysAgo(7))
+})
+
+test("a closed memory is linked to the value that holds now when only its successor names it", () => {
+  const closed = (id: string, extra: Partial<Memory> = {}) => memory(id, { status: "superseded", ...extra })
+  const first = closed("first")
+  const second = closed("second", { supersedes: "first" })
+  const now = memory("now", { supersedes: "second" })
+  const linked = linkReplacements([first, second, now])
+  assert.deepEqual(linked.map((item) => item.replaced_by?.id), ["now", "now", undefined])
+  assert.deepEqual(linked.map((item) => lifeStateOf(item, NOW)), ["replaced", "replaced", "in_effect"])
+  // The engine's own answer is kept, here and further along the chain.
+  assert.equal(linkReplacements([closed("a", { replaced_by: { id: "x", text: "x" } }), memory("b", { supersedes: "a" })])[0]?.replaced_by?.id, "x")
+  assert.equal(linkReplacements([first, closed("second", { supersedes: "first", replaced_by: { id: "y", text: "y" } })])[0]?.replaced_by?.id, "y")
+  // No successor, one no longer in effect, and a loop name nothing.
+  assert.equal(linkReplacements([first])[0]?.replaced_by, undefined)
+  assert.equal(linkReplacements([first, memory("no", { status: "rejected", supersedes: "first" })])[0]?.replaced_by, undefined)
+  assert.equal(linkReplacements([closed("p", { supersedes: "q" }), closed("q", { supersedes: "p" })])[0]?.replaced_by, undefined)
+})
+
+test("history joins the memories once each, and a memory in two lists is in the one it moved to", () => {
+  const base = { ...EMPTY_SNAPSHOT, memories: [memory("a"), memory("b", { status: "candidate" })] }
+  assert.equal(withHistory(base), base, "nothing read, nothing changed")
+  const full = withHistory({ ...base, superseded: [memory("c", { status: "superseded" })], rejected: [memory("b", { status: "rejected" })] })
+  assert.deepEqual(full.memories.map((item) => [item.id, item.status]), [["a", "confirmed"], ["c", "superseded"], ["b", "rejected"]])
 })
 
 test("a lane ends where its memory ended, and runs to now only while the memory is in effect", () => {

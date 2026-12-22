@@ -300,6 +300,11 @@ Template for each release. Keep the headings in this order and leave out the emp
   first"). It was the agent's own line, "I'll look it up first".
 - Console, on a phone: a memory cited by its own text and a long suggested question wrap instead of making the page wider
   than the screen, and the next step of an empty page is under its text, which had half a line beside it.
+- Console: the Memory page counts and opens memories that are no longer in effect. "Replaced", "Closed" and "Rejected"
+  always showed 0 and could not be selected, and "All states" left those memories out, because the page read only the
+  list `GET /v2/memories` gives without a `status`. It now reads the superseded and rejected lists too, a page of 100
+  each, and a corrected memory names the one that replaced it, as one replaced by an edit does. The page's search and
+  its Lifecycle counts include them.
 
 ### Security
 

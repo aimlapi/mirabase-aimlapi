@@ -1042,7 +1042,7 @@
     "status.candidate.hint": "已提炼，尚未确认。",
     "status.dormant.hint": "保留且可检索，不写入 MEMORY.md。",
     "status.replaced.hint": "已有新值。",
-    "status.superseded.hint": "已并入另一条记忆。",
+    "status.superseded.hint": "已并入另一条记忆，或已不再成立。",
     "status.rejected.hint": "判定有误，仅留作历史。",
     "status.forgotten.hint": "按用户要求移除。",
     "status.all": "全部状态",

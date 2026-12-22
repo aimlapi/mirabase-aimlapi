@@ -94,13 +94,27 @@ export type Memory = {
   readonly served?: { readonly count?: number; readonly last_served_at?: string }
 }
 
-/** 看板里能继续往下读的三份列表。 */
-export type ListKind = "tree" | "entries" | "memories"
+/**
+ * The memories the engine's list leaves out by default (`GET /v2/memories` without `status` returns candidates and
+ * confirmed ones): those closed by an edit, a correction or a consolidation, and those a review rejected. Each is a list
+ * of its own, read with its `status`. Forgotten memories are not among them: the Lifecycle tab reads them, and only for
+ * a session that could restore them.
+ */
+export const HISTORY_LISTS = ["superseded", "rejected"] as const
+export type HistoryList = (typeof HISTORY_LISTS)[number]
+export type MemoryList = "memories" | HistoryList
+export const MEMORY_LISTS: readonly MemoryList[] = ["memories", ...HISTORY_LISTS]
+
+/** 看板里能继续往下读的几份列表。 */
+export type ListKind = "tree" | "entries" | MemoryList
 
 export type Snapshot = {
   readonly tree: readonly TreeItem[]
   readonly entries: readonly Entry[]
   readonly memories: readonly Memory[]
+  /** The two history lists (`HISTORY_LISTS`). Absent where they were not read: only the Memory page asks for them. */
+  readonly superseded?: readonly Memory[]
+  readonly rejected?: readonly Memory[]
   /** 还没读完的列表和接着读的游标。一次读 300 个，这不是 Space 的上限。 */
   readonly more: Readonly<Partial<Record<ListKind, string>>>
   /** 任何一份列表还没读完就为真：数出来的只是已加载的，界面不能把它当总数。 */
@@ -126,6 +140,45 @@ export function appendUnique<T extends { readonly id?: string; readonly path?: s
   const key = (item: T): string => item.id ?? item.path ?? ""
   const seen = new Set(current.map(key))
   return [...current, ...batch.filter((item) => !seen.has(key(item)))]
+}
+
+/**
+ * Names what took over from a closed memory where the engine names it only on the other side: a correction's new memory
+ * carries `supersedes`, and the memory it closed has no `replaced_by` of its own. Follows the chain to the value that
+ * holds now, as the engine does for an edit; a chain that ends in a memory no longer in effect names nothing. `among`
+ * is where successors are looked up.
+ */
+export function linkReplacements(memories: readonly Memory[], among: readonly Memory[] = memories): readonly Memory[] {
+  const successors = new Map<string, Memory>()
+  for (const memory of among) if (memory.supersedes !== undefined) successors.set(memory.supersedes, memory)
+  const holderOf = (id: string): Memory["replaced_by"] => {
+    const seen = new Set([id])
+    let at = successors.get(id)
+    while (at !== undefined && !seen.has(at.id)) {
+      if (at.replaced_by !== undefined) return at.replaced_by
+      const next = successors.get(at.id)
+      if (next === undefined) return isLiveMemory(at) ? { id: at.id, text: at.text } : undefined
+      seen.add(at.id)
+      at = next
+    }
+    return undefined
+  }
+  return memories.map((memory) => {
+    if (memory.status !== "superseded" || memory.replaced_by !== undefined) return memory
+    const holder = holderOf(memory.id)
+    return holder === undefined ? memory : { ...memory, replaced_by: holder }
+  })
+}
+
+/**
+ * The snapshot with its history lists among its memories, each memory once. A memory in two lists changed state between
+ * two reads; the history list has the later word, since a memory leaves the default list by being closed or rejected.
+ */
+export function withHistory(snapshot: Snapshot): Snapshot {
+  const history = HISTORY_LISTS.flatMap((list) => snapshot[list] ?? [])
+  if (history.length === 0) return snapshot
+  const past = new Set(history.map((memory) => memory.id))
+  return { ...snapshot, memories: linkReplacements([...snapshot.memories.filter((memory) => !past.has(memory.id)), ...history]) }
 }
 
 /** 同一份数据的三种看法，各用各的画法：文件库是列表，知识库是卡片墙，记忆是关系图。 */
