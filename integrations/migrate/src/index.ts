@@ -58,6 +58,8 @@ export { type Bundle, expandInputs, fileBundle, type Input, looksLikeZip, openAr
 export { classify, type Detection, detectAll, detectSource } from "./detect.js";
 export { type LoadOptions, planInputs } from "./load.js";
 export { isMemoryFolder, planClaudeCodeInputs };
+/** What the agents of a computer remember: `scan`, `review`, `settle`, `runImport`, `undoLast`. */
+export * as agents from "./agents/index.js";
 export { looksLikeCredential } from "./secrets.js";
 export { plural, SOURCE_LABELS, skipLabel } from "./labels.js";
 export { HINDSIGHT_SCHEMA_VERSION, type HindsightArchive, type HindsightOptions, readHindsightArchive } from "./sources/hindsight.js";
@@ -127,6 +129,8 @@ export function planExport(
       return planCognee(root, options);
     case "markdown":
       throw new Error('Markdown imports read folders, archives or Markdown files; use planInputs("markdown", ...) or planMarkdownFolder().');
+    case "agents":
+      throw new Error("agents reads the memories on this computer, not a parsed file: use scan and review.");
     case "generic":
       return planGeneric(root, options);
     default:

@@ -37,6 +37,7 @@ npx @mirabase/migrate <your export> --apply    # 导入到 MIRABASE_API_KEY 所�
 | Claude | Settings、Privacy、Export data：`.zip`、解压后的目录，或其中的 JSON 文件 | 每段对话的最新分支、附件中的文本、项目文档和指令、记忆 |
 | Markdown 目录或 Obsidian 库 | 直接传入目录：`npx @mirabase/migrate markdown ~/Notes/MyVault`（写 `obsidian` 也可以，或省略来源名让命令自动识别）。如果一个目录里既有 `.obsidian/`，又有其他产品的导出（例如在 Obsidian 中打开的 Letta 记忆目录），请明确写出该来源（`letta`、`chatgpt`、`claude`）。 | 每个 `.md` 和 `.txt` 笔记都存为 `/imports/<folder>/` 下带版本的文件，保留 front matter；隐藏目录（`.obsidian/`、`.trash/`）会被跳过 |
 | Claude Code | 项目目录（如 `./my-project`，其中的 `CLAUDE.md`、`CLAUDE.local.md` 和 `.claude/rules/`）以及它的自动记忆目录 `~/.claude/projects/<project>/memory`（[见下文](#migrate-from-claude-code-to-mirabase)） | 上述每个 Markdown 文件原样存为 `/imports/claude-code/<project>/` 下的文件；设置、凭据和会话记录从不读取 |
+| 这台电脑上的所有编码 Agent | 不用导出：`npx @mirabase/migrate agents`（[见下文](#import-what-the-agents-on-your-computer-remember)） | 每句话存为一条记忆，相同的只存一次；较长的内容存为文件 |
 | 其他任何系统 | [通用格式](#any-other-system)的 JSON Lines | 记忆、对话和文档 |
 
 ChatGPT 和 Claude 的导出按其结构读取：读取器不认识的记录形状会在计划的 Left out（排除）中计数，绝不会靠猜测处理。账户文件（`user.json`、`users.json`、`login_history.json` 等）从不打开。
@@ -55,7 +56,7 @@ ChatGPT 和 Claude 的导出按其结构读取：读取器不认识的记录形�
 
 | 键 | 值 |
 | --- | --- |
-| `imported_from` | 来源：`mem0`、`zep`、`graphiti`、`letta`、`hindsight`、`chatgpt`、`claude`、`claude-code`、`langgraph`、`memos`、`supermemory`、`cognee`、`markdown`、`generic` |
+| `imported_from` | 来源：`mem0`、`zep`、`graphiti`、`letta`、`hindsight`、`chatgpt`、`claude`、`claude-code`、`langgraph`、`memos`、`supermemory`、`cognee`、`markdown`、`agents`、`generic` |
 | `source_id` | 这一项在来源中的 id |
 | `source_owner` | 它在来源中归属的用户、Agent、bank 或 group |
 | `source_agent`、`source_app`、`source_session` | 它所属的 Agent、应用，以及会话或运行 |
@@ -136,6 +137,8 @@ mirabase-migrate [<source>] <path>... [--apply | --dry-run] [--yes]
     [--include-history] [--facts] [--bank <id>] [--owner-from-tag <prefix>] [--show <n>] [--json] [--version]
 mirabase-migrate pull mem0 --out <file.jsonl> [--source-url <url>]
 mirabase-migrate undo --state <file> [--apply]
+mirabase-migrate agents [--text] [--count] [--json] [--decisions <file.json>] [--space <id>] [--apply] [--api-url <url>]
+mirabase-migrate agents undo [--space <id>] [--apply] [--json] [--api-url <url>]
 ```
 
 `--flag=value` 与 `--flag value` 写法等效。`--name <id>` 用来指定 Letta Agent 或 Claude Code 项目的名称。`--show <n>` 打印计划中的前 n 项。`--dry-run` 无论还给了什么选项，都不会写入，也不会询问；`--yes` 不经询问直接导入。
@@ -145,6 +148,38 @@ mirabase-migrate undo --state <file> [--apply]
 用 `$env:MIRABASE_API_KEY = "<key>"` 设置密钥。PowerShell 不会展开 `*`，因此由命令自己在目录中匹配 `part-*.json`；带空格的路径要加引号（`".\My Export.zip"`）。
 
 ## 分步迁移
+
+<a id="import-what-the-agents-on-your-computer-remember"></a>
+### 导入这台电脑上的 Agent 记住的内容
+
+`agents` 会找出这台电脑上各个编码 Agent 的记忆文件，把重复的内容合并，再导入你自己的 Space：
+
+```sh
+npx @mirabase/migrate agents
+```
+
+它在你的电脑上打开一个中文或英文页面，列出找到的内容和合并后的条数。去掉不想要的，按"导入"；改变主意时按"撤销"。按下"导入"之前不发送任何内容，也不需要密钥。没有设置 `MIRABASE_API_KEY` 时，要在终端里粘贴密钥，密钥不会显示，也不会保存。导入过程中可以关掉页面，但不要关掉终端。
+
+页面只给你的浏览器用：它监听 `127.0.0.1`，要求一个只能用一次、只出现在打开地址里的代码，不从别处加载任何内容，也从不接触密钥。关掉页面、按 Ctrl-C，或 30 分钟不用，它就结束。
+
+用于脚本，或者通过 SSH 连接的电脑，可以全部在终端里完成：
+
+```sh
+npx @mirabase/migrate agents --text         # 只查看，打印找到的内容
+npx @mirabase/migrate agents --apply        # 导入到你自己的 Space
+npx @mirabase/migrate agents undo --apply   # 撤销上一次导入
+```
+
+它读取 Claude Code（所有项目）、Codex、Cursor、Gemini CLI、Hermes、GitHub Copilot、OpenClaw、Qwen Code、Antigravity、Goose、opencode、Cline、Kiro 和 Windsurf 存在用户主目录里的记忆文件和指令文件。它只打开固定清单上的路径，从不打开对话、设置、数据库或登录文件，也从不修改 Agent 的文件。项目仓库里的规则不在此列，要导入它们，请[指定那个项目](#migrate-from-claude-code-to-mirabase)。
+
+- **相同的话只存一条。** 大小写和 Markdown 标记不同也算相同，但选项、路径、单位和代码里的名称区分大小写。换一种说法或换一种语言的同一件事，仍是两条记忆。
+- **两个 Agent 说法不同时会问你。** 一处写"30 seconds"，另一处写"60 seconds"，其余相同：选定之前两条都不导入。用别的话表达的矛盾不会被发现。
+- **看起来像密码或密钥的内容不会导入。** 你会看到文件和行号，看不到内容。没有哪种规则能找出所有密码，导入前请自己看一遍。
+- **只进你自己的 Space。** 默认 Space 没有其他人能读时，就导入到那里；否则由你选择，在终端里用 `--space <id>` 指定。
+
+可以随时再次运行，它只发送新增的内容。你在 Mirabase 里改过的内容不会被覆盖，在 Mirabase 里遗忘的内容不会回来。`agents undo` 列出上一次导入，加上 `--apply` 后移走那次创建的内容（可恢复），你之后改过的保持不变。`--count`、`--json` 和 `--decisions` 的说明见[英文版](../../integrations/migrate/README.md#import-what-the-agents-on-your-computer-remember)。
+
+目前只用虚构的文件试过这 14 个 Agent；Windows 上的路径还没有在真实的 Windows 电脑上试过。
 
 <a id="migrate-from-mem0-to-mirabase"></a>
 ### 从 Mem0 迁移到 Mirabase
@@ -319,7 +354,7 @@ npx @mirabase/migrate claude-code ./my-project ~/.claude/projects/<project>/memo
 - **项目（project）** 是项目目录的名称，或 `--name <project>`。记忆目录名为 `memory`；它的上级目录以编码后的路径（`-home-me-my-project`）表示项目，无法可靠地解码，因此单独指定记忆目录时需要 `--name`。
 - **根部有 `CLAUDE.md`、`CLAUDE.local.md`、`AGENTS.md` 或 `.claude` 的目录就是项目目录，** 即使它同时还有 `MEMORY.md`。有 `MEMORY.md`（或名为 `memory`）且没有上述任何一项的目录是记忆目录。
 - **记忆目录需要写明来源名。** 项目目录在根部有 `CLAUDE.md`、`CLAUDE.local.md`、`.claude/CLAUDE.md` 或 `.claude/rules/` 中的某条规则时，可以被自动识别（只含设置的 `.claude`，或单独一个 `AGENTS.md`，都不够：请写明 `claude-code`）。记忆目录看起来像 Letta 的记忆目录，所以要写 `claude-code`。根部有 `CLAUDE.md` 的笔记目录也会被识别为项目，只读取它的 `CLAUDE.md`、规则和记忆：要导入其中所有 Markdown 文件，请写明 `markdown`。
-- 用户级文件（`~/.claude/CLAUDE.md`、`~/.claude/rules/`）暂不导入。
+- 用户级文件（`~/.claude/CLAUDE.md`、`~/.claude/rules/`）由 [`agents`](#import-what-the-agents-on-your-computer-remember) 读取，这个来源不读取。
 
 <a id="any-other-system"></a>
 ## 其他系统
@@ -366,7 +401,7 @@ const state = StateLog.open("thread.json.mirabase-import.state", {
 await applyPlan(new Mirabase({ maxRetries: 5 }), plan, { state, verify: true });
 ```
 
-导出的接口有 `detectSource`、`planInputs`、每个来源各自的规划函数（`planMem0`、`planZep` 等）、`applyPlan`、`undoImport` 和 `pullMem0`。
+导出的接口有 `detectSource`、`planInputs`、每个来源各自的规划函数（`planMem0`、`planZep` 等）、`applyPlan`、`undoImport` 和 `pullMem0`。`agents` 包含从这台电脑导入所用的各个部分：`scan`、`review`、`settle`、`toPlan`、`runImport`、`undoLast` 和 `findSpace`。
 
 ## 从源码仓库运行
 

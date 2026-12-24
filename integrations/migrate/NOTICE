@@ -7,4 +7,9 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 compliance with the License. You may obtain a copy of the License in the LICENSE file or at
 https://www.apache.org/licenses/LICENSE-2.0
 
-This package contains no third-party code. Its dependencies are installed separately and each carries its own license.
+The page of `mirabase-migrate agents` uses the fonts Geist and Geist Mono (dist/agents-app/page/*.woff2), Copyright (c)
+2023 Vercel, in collaboration with basement.studio, under the SIL Open Font License 1.1, whose text is in
+dist/agents-app/page/Geist-OFL.txt.
+
+This package contains no other third-party code. Its dependencies are installed separately and each carries its own
+license.

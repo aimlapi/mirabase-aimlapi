@@ -103,6 +103,12 @@ export interface StateRecord {
   readonly o?: string;
   /** Set by undo: the item is no longer in Mirabase. */
   readonly undone?: true;
+  /** The run that wrote it, when the import keeps its runs apart. */
+  readonly r?: string;
+  /** The record this one replaced: what was in Mirabase before the run changed it. Undo puts it back. */
+  readonly pv?: StateRecord;
+  /** The version a file write made. */
+  readonly v?: string;
 }
 
 export type ItemState = "done" | "changed" | "new";

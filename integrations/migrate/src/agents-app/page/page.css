@@ -1,0 +1,174 @@
+/* The fonts, colours and controls of the console (apps/developer-console/src/styles.css). Change them there first. */
+@font-face { font-family: "Geist"; src: url("/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #f4f4f1;
+  --surface: #f9f9f6;
+  --ink: #141414;
+  --muted: #55555b;
+  --line-strong: color-mix(in srgb, var(--ink) 42%, transparent);
+  --code-wash: color-mix(in srgb, var(--ink) 7%, transparent);
+  --accent: #0558d6;
+  --accent-fill: #046af9;
+  --accent-ink: #fff;
+  --accent-wash: color-mix(in srgb, var(--accent-fill) 18%, transparent);
+  --danger: #a93226;
+  --tone-2: #8d8d93;
+  --tone-4: #e1e1de;
+  --logo-filter: none;
+  --font: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111112;
+    --surface: #18181a;
+    --ink: #ececea;
+    --muted: #a4a4aa;
+    --line-strong: rgb(236 236 234 / 42%);
+    --code-wash: rgb(236 236 234 / 10%);
+    --accent: #5b9cff;
+    --danger: #e5776a;
+    --tone-2: #77777d;
+    --tone-4: #333336;
+    --logo-filter: invert(1);
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 0.9375rem/1.6 var(--font); letter-spacing: -0.005em; font-synthesis: none; -webkit-font-smoothing: antialiased;
+}
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+fieldset { min-width: 0; border: 0; }
+[hidden] { display: none !important; }
+h1 { font: 500 clamp(2rem, 6vw, 2.5rem)/1.1 var(--font); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; text-wrap: balance; }
+:lang(zh) h1 { font-weight: 400; letter-spacing: -0.02em; }
+code { font-family: var(--mono); letter-spacing: 0; }
+::selection { background: var(--accent-wash); }
+:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+
+header, main { width: 100%; max-width: 672px; margin-inline: auto; padding-inline: 16px; }
+header { padding-top: 24px; }
+header img { display: block; filter: var(--logo-filter); }
+main { display: flex; flex-direction: column; gap: 32px; padding-top: clamp(40px, 9vh, 88px); }
+.head { display: flex; flex-direction: column; gap: 12px; }
+.lead { color: var(--muted); font-size: 1.0625rem; line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
+.muted { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+.link { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+
+/* The collection, and the agents it comes from. */
+.gather { position: relative; display: flex; flex-direction: column; gap: 24px; }
+.collection { display: flex; flex-direction: column; gap: 10px; }
+.figure { width: 100%; }
+.figure canvas { display: block; }
+.flight { position: absolute; inset: 0; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.legend:not(:has(:not([hidden]))) { display: none; }
+.blue::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--accent-fill); }
+
+/* Rows, parted by dashed lines. */
+.rows > li { border-bottom: 1px dashed var(--line-strong); }
+.rows > li:first-child { border-top: 1px dashed var(--line-strong); }
+.agent { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.open {
+  display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 48px; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.open strong { font-weight: 500; white-space: nowrap; }
+.open .seat { flex: 1; align-self: stretch; min-width: 0; }
+.number { font-variant-numeric: tabular-nums; }
+.chevron { flex: none; width: 7px; height: 7px; margin: 0 4px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); transition: transform 140ms var(--ease); }
+[aria-expanded="true"] > .chevron, [open] > summary > .chevron { transform: rotate(45deg); }
+
+/* What one agent remembers. */
+.inside { display: flex; flex-direction: column; gap: 20px; padding: 4px 0 24px 28px; }
+.project { display: flex; align-items: flex-start; gap: 12px; }
+.project-name { flex: 1; min-width: 0; font-weight: 500; }
+input.project-name {
+  min-height: 28px; padding: 0; border: 0; border-bottom: 1px dashed var(--line-strong); border-radius: 0;
+  background: transparent; color: inherit; font: inherit; font-weight: 500;
+}
+input.project-name:focus-visible { outline: none; border-bottom: 1px solid var(--accent-fill); }
+.memories { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.memories > li { content-visibility: auto; contain-intrinsic-size: auto 56px; }
+.check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.words { display: block; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.words.long { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; }
+.origin { display: block; overflow-wrap: anywhere; }
+.is-off { color: var(--muted); }
+
+input:is([type="checkbox"], [type="radio"]) {
+  display: grid; flex: none; place-content: center; width: 16px; height: 16px; margin: 4px 0 0;
+  border: 1px solid var(--ink); border-radius: 0; background: var(--surface); appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+.agent > input { margin: 0; }
+/* The box is small; the place to press is not. */
+.agent > input::before { content: ""; position: absolute; left: -12px; width: 40px; height: 44px; }
+input[type="checkbox"]::after {
+  content: ""; width: 8px; height: 4px; margin-top: -2px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg);
+  transform: rotate(-45deg) scale(0); transition: transform 100ms ease-out;
+}
+input[type="checkbox"]:is(:checked, :indeterminate) { background: var(--ink); }
+input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+input[type="checkbox"]:indeterminate::after { width: 8px; height: 2px; margin-top: 0; border: 0; background: var(--bg); transform: none; }
+input[type="radio"] { border-radius: 50%; }
+input[type="radio"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform 100ms ease-out; }
+input[type="radio"]:checked::after { transform: scale(1); }
+
+/* Sections under a `/ label`, as in the console. */
+.section { display: flex; flex-direction: column; gap: 8px; }
+.section > h2 { font: 500 0.71875rem/1.4 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; }
+.section > h2::before { content: "/ "; white-space: pre; }
+.section > .rows { margin-top: 4px; }
+.question { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; }
+.question legend { padding: 0 0 8px; }
+.question legend:empty { display: none; }
+mark { background: var(--accent-wash); color: inherit; }
+
+details > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary > span:first-child { flex: 1; min-width: 0; }
+.list { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 20px; overflow-wrap: anywhere; }
+.list li { display: flex; flex-direction: column; }
+
+.command { display: flex; align-items: stretch; border: 1px solid var(--line-strong); background: var(--surface); }
+.command code { flex: 1; min-width: 0; padding: 10px 12px; overflow-x: auto; font-size: 0.8125rem; white-space: nowrap; }
+.command .button { border-width: 0 0 0 1px; border-color: var(--line-strong); }
+
+.note { padding: 2px 14px; border-left: 3px solid var(--danger); color: var(--danger); font-size: 0.875rem; overflow-wrap: anywhere; }
+.note small { display: block; font-family: var(--mono); font-size: 0.75rem; }
+
+/* What to do next stays in sight under a long list. */
+.actions {
+  position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 12px; margin-inline: -16px;
+  padding: 16px 16px max(20px, env(safe-area-inset-bottom)); background: var(--bg);
+}
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
+  border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink);
+  font: 500 0.78125rem/1.2 var(--mono); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; text-transform: uppercase; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+.primary { background: var(--ink); color: var(--bg); }
+.quiet { border-color: var(--line-strong); }
+.button:disabled { opacity: 0.58; cursor: not-allowed; }
+.button:active:not(:disabled) { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-ink); }
+  .open:hover .chevron, summary:hover .chevron { border-color: var(--ink); }
+}
+@media (max-width: 480px) {
+  .buttons > .primary { flex: 1 0 100%; min-height: 48px; }
+  .inside { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

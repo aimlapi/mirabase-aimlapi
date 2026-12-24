@@ -52,6 +52,7 @@ to a file first.
 | Claude | Settings, Privacy, Export data: the `.zip`, its folder, or its JSON files ([below](#migrate-from-claude-to-mirabase)) | Every conversation on its newest branch, attachments' text, project documents and instructions, memory |
 | Markdown folder or Obsidian vault | Pass the folder directly: `npx @mirabase/migrate markdown ~/Notes/MyVault` (`obsidian` also works, or omit the source for auto-detection). If a folder holds both `.obsidian/` and another product's export (such as a Letta memory folder opened in Obsidian), name that source explicitly (`letta`, `chatgpt`, `claude`). | Every `.md` and `.txt` note as a versioned file under `/imports/<folder>/`, with front matter preserved; hidden folders (`.obsidian/`, `.trash/`) are skipped |
 | Claude Code | The project folder (`./my-project`, with its `CLAUDE.md`, `CLAUDE.local.md` and `.claude/rules/`) and its auto-memory folder, `~/.claude/projects/<project>/memory` ([below](#migrate-from-claude-code-to-mirabase)) | Each of those Markdown files as a file, unchanged, under `/imports/claude-code/<project>/`; settings, credentials and session transcripts are never read |
+| All coding agents on this computer | Nothing to export: `npx @mirabase/migrate agents` ([below](#import-what-the-agents-on-your-computer-remember)) | One memory for each statement, equal ones once; longer texts as files |
 | Anything else | JSON Lines in the [generic format](#any-other-system) | Memories, conversations and documents |
 
 ChatGPT and Claude exports are read by their structure: a record of a shape the reader does not know is counted under
@@ -83,7 +84,7 @@ Entry's `occurred_at`.
 
 | Key | Value |
 | --- | --- |
-| `imported_from` | The source: `mem0`, `zep`, `graphiti`, `letta`, `hindsight`, `chatgpt`, `claude`, `claude-code`, `langgraph`, `memos`, `supermemory`, `cognee`, `markdown`, `generic` |
+| `imported_from` | The source: `mem0`, `zep`, `graphiti`, `letta`, `hindsight`, `chatgpt`, `claude`, `claude-code`, `langgraph`, `memos`, `supermemory`, `cognee`, `markdown`, `agents`, `generic` |
 | `source_id` | The item's id in the source |
 | `source_owner` | The user, agent, bank or group it was filed under |
 | `source_agent`, `source_app`, `source_session` | The agent, app and session or run it belonged to |
@@ -196,6 +197,8 @@ mirabase-migrate [<source>] <path>... [--apply | --dry-run] [--yes]
     [--include-history] [--facts] [--bank <id>] [--owner-from-tag <prefix>] [--show <n>] [--json] [-v | --version]
 mirabase-migrate pull mem0 --out <file.jsonl> [--source-url <url>]
 mirabase-migrate undo --state <file> [--apply]
+mirabase-migrate agents [--text] [--count] [--json] [--decisions <file.json>] [--space <id>] [--apply] [--api-url <url>]
+mirabase-migrate agents undo [--space <id>] [--apply] [--json] [--api-url <url>]
 ```
 
 `--flag=value` works as well as `--flag value`. `--name <id>` names the Letta agent or the Claude Code project.
@@ -208,6 +211,79 @@ Set the key with `$env:MIRABASE_API_KEY = "<key>"`. PowerShell does not expand `
 `part-*.json` against the folder itself; quote paths with spaces (`".\My Export.zip"`).
 
 ## Migrate step by step
+
+### Import what the agents on your computer remember
+
+`agents` finds the memory files of the coding agents on this computer, puts together what they say twice, and imports
+the result into your own Space:
+
+```sh
+npx @mirabase/migrate agents
+```
+
+It opens a page on your computer, in Chinese or English. The page shows what was found and what it comes to once the
+repeats are merged. Untick what you do not want, press Import, and take it back with Undo if you change your mind.
+Nothing is sent before you press Import, and no key is needed until then. Without `MIRABASE_API_KEY` you paste the key
+into the terminal, where it is not shown and not saved. You can close the page while it imports, but not the terminal.
+
+The page is served to your browser only: it listens on `127.0.0.1`, asks for a code that works once and stands only in
+the opened address, loads nothing from elsewhere, and never gets the key. Other users of the computer cannot open it: on
+Linux, where they can see that address, the page also checks which user asks. It ends when you close it, press Ctrl-C, or
+leave it for 30 minutes.
+
+In the terminal instead, for scripts, or on a computer you reach over SSH:
+
+```sh
+npx @mirabase/migrate agents --text         # looks, and prints what it found
+npx @mirabase/migrate agents --apply        # imports it into your own Space
+npx @mirabase/migrate agents undo --apply   # takes the last import back
+```
+
+It reads the memory and instruction files that Claude Code (every project), Codex, Cursor, Gemini CLI, Hermes, GitHub
+Copilot, OpenClaw, Qwen Code, Antigravity, Goose, opencode, Cline, Kiro and Windsurf keep in your home folder. It opens
+only the paths on a fixed list: never conversations, settings, databases or sign-in files, and no file named after a
+login (`db-password.md`). It never changes an agent's file. Rules inside a project's repository are not read; for those,
+name the project ([Claude Code](#migrate-from-claude-code-to-mirabase)).
+
+- **One statement is one memory.** Lists are cut into their entries. Longer texts, steps and lines with a check box
+  become files under `/imports/agents/`. A memory of a project starts with the project's name, and says in its metadata
+  which agents it came from (`source_agent`), which project (`source_project`) and when the file last changed
+  (`source_updated_at`).
+- **The same words count once,** in capitals or not, with Markdown marks or without. Capitals count in options, paths, units
+  and names in code: `-d` and `-D` stay two. The same thing said in other words, or in another language, stays two memories.
+  Nothing is merged by guessing.
+- **A rule keeps what it applies to.** "Indent with 4 spaces." under the heading Python becomes "Python: Indent with
+  4 spaces.", and a rule for `*.ts` files starts with `*.ts:`. So the same rule under a heading in one file and under
+  none in another stays two memories.
+- **A question when two agents disagree.** "30 seconds" in one file and "60 seconds" in another, all else equal: both
+  stay out until you pick one. Contradictions in other words are not noticed, and neither are two lines of
+  one file.
+- **What looks like a password or key is left out.** You see the file and line, never the text. No list of
+  patterns finds every password: look through the list before you import.
+- **Your own Space only.** The memories go to your default Space when nobody else reads it. Otherwise you
+  choose one from a list that says how many people read each. In the terminal you name it with `--space <id>`.
+
+Agents get the memories with `context`. A plain search ranks files, and finds memories too with `"include": ["memory"]`.
+
+Run it again whenever you like: it sends only what is new. When the file of one memory changed, that memory is
+corrected and keeps its history. What you changed in Mirabase is not written over: when the file changed too, you are
+asked. What you forgot in Mirabase does not come back. A memory whose file is gone stays, and so does one whose line
+in a list was replaced: forget it in Mirabase if it no longer holds. `agents undo` lists the last import, and with
+`--apply` removes what it created (you can restore it) and puts earlier texts back. What you changed in Mirabase since
+then stays. It needs a key that reaches the same Space. Only one import or undo runs at a time.
+
+`--count` prints only numbers: files, memories found and duplicates for each agent. `--json` prints everything with ids,
+and `--decisions <file.json>` takes your answers and what to leave out:
+
+```json
+{ "leaveOut": ["cursor", "m_…"], "answers": { "q_…": "a" }, "names": { "p_…": "Website" } }
+```
+
+`leaveOut` takes ids of agents, projects, memories and texts. An answer is `a`, `b` or `both`. A name replaces the
+project's name in memories that are not imported yet. The log is kept in `~/.local/state/mirabase/import` (on Windows
+`%LOCALAPPDATA%\mirabase\import`), one file for each Space, and holds no text of a memory.
+
+Tried on invented files of all 14 agents. The Windows paths have not been tried on a real Windows computer.
 
 ### Migrate from Mem0 to Mirabase
 
@@ -447,7 +523,8 @@ Without `--apply` this prints how many instruction files, rules and memory files
   settings, or an `AGENTS.md` alone, is not enough: name `claude-code`). A memory folder looks like a Letta memory
   folder, so write `claude-code`. A folder of notes with a `CLAUDE.md` at its root is detected as a project too, and
   only its `CLAUDE.md`, rules and memory are read: name `markdown` to import every Markdown file in it.
-- User-level files (`~/.claude/CLAUDE.md`, `~/.claude/rules/`) are not imported yet.
+- User-level files (`~/.claude/CLAUDE.md`, `~/.claude/rules/`) are read by
+  [`agents`](#import-what-the-agents-on-your-computer-remember), not by this source.
 
 ## Any other system
 
@@ -498,7 +575,8 @@ await applyPlan(new Mirabase({ maxRetries: 5 }), plan, { state, verify: true });
 ```
 
 `detectSource`, `planInputs`, a planner per source (`planMem0`, `planZep`, …), `applyPlan`, `undoImport` and
-`pullMem0` are exported.
+`pullMem0` are exported. `agents` holds the parts of the import from this computer: `scan`, `review`, `settle`,
+`toPlan`, `runImport`, `undoLast` and `findSpace`.
 
 ## From this checkout
 

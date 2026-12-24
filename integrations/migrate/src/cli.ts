@@ -9,6 +9,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 
+import { AGENTS_HELP, AGENTS_USAGE, agentsCommand } from "./agents/command.js";
+import type { SpaceSource } from "./agents/space.js";
+import { pageCommand } from "./agents-app/command.js";
 import { detectAll, detectSource } from "./detect.js";
 import { expandInputs, type Input } from "./inputs.js";
 import { plural, SETTINGS_REASONS, SOURCE_LABELS, skipLabel } from "./labels.js";
@@ -59,7 +62,9 @@ const USAGE = `Usage:
       [--include-history] [--facts] [--bank <id>] [--owner-from-tag <prefix>] [--show <n>] [--json] [-v | --version]
   ${PULL_USAGE}
   ${UNDO_USAGE}
+  ${AGENTS_USAGE}
 
+\`agents\` finds what the coding agents on this computer remember (Claude Code, Codex, Cursor, Gemini CLI and others).
 Sources: ${SOURCE_LIST}. Leave the source out and it is detected from the files.
 Paths are JSON or JSON Lines files, folders and ZIP archives, as each source's export writes them.
 
@@ -72,7 +77,7 @@ Exit codes: 0 done, 1 some items failed or the run stopped early, 2 usage, input
 sent), 130 interrupted.
 Formats, export steps and options: https://github.com/mirabase/mirabase/tree/main/integrations/migrate`;
 
-const VALUE_FLAGS = new Set(["--space", "--space-prefix", "--state", "--api-url", "--bank", "--owner", "--name", "--owner-from-tag", "--show", "--out", "--source-url"]);
+const VALUE_FLAGS = new Set(["--space", "--space-prefix", "--state", "--api-url", "--bank", "--owner", "--name", "--owner-from-tag", "--show", "--out", "--source-url", "--decisions"]);
 const SWITCHES = new Set([
   "--apply",
   "--dry-run",
@@ -84,6 +89,8 @@ const SWITCHES = new Set([
   "--include-history",
   "--json",
   "--facts",
+  "--count",
+  "--text",
   "--help",
   "-h",
   "--version",
@@ -292,10 +299,10 @@ function needKey(): void {
   }
 }
 
-async function client(api: string): Promise<Target> {
+async function client(api: string, apiKey?: string): Promise<Target & SpaceSource> {
   // Loaded only when something is to be written, so reading a file needs neither the SDK nor a key.
   const { Mirabase } = await import("@mirabase/sdk");
-  return new Mirabase({ baseUrl: api, maxRetries: 5, maxRetryAfterMs: 600_000 });
+  return new Mirabase({ baseUrl: api, maxRetries: 5, maxRetryAfterMs: 600_000, ...(apiKey === undefined ? {} : { apiKey }) });
 }
 
 function apiOf(values: Map<string, string>): string {
@@ -361,6 +368,84 @@ async function undoCommand(args: readonly string[]): Promise<number> {
   return report.failed.length > 0 || report.stopped !== undefined ? 1 : 0;
 }
 
+async function agents(args: readonly string[]): Promise<number> {
+  const parsed = parse(args);
+  if (parsed.switches.has("--help") || parsed.switches.has("-h")) {
+    console.log(AGENTS_HELP);
+    return 0;
+  }
+  refuseUnusedFlags(parsed, "agents", ["--decisions", "--space", "--api-url"], ["--count", "--json", "--apply", "--text"]);
+  const api = apiOf(parsed.values);
+  if (parsed.positional.length === 0 && parsed.switches.size === 0 && !parsed.values.has("--decisions") && hasScreen()) return agentsPage(parsed.values.get("--space"), api);
+  const asJson = parsed.switches.has("--json");
+  const interrupt = interruptible(asJson);
+  try {
+    return await agentsCommand(parsed, {
+      api,
+      origin: originOf(api),
+      usage: (message) => new UsageError(message),
+      connect: async () => {
+        needKey();
+        return client(api);
+      },
+      beforeWriting: () => {
+        writing = true;
+      },
+      progress: (total) => progressPrinter(total, asJson),
+      signal: interrupt.signal,
+    });
+  } finally {
+    interrupt.done();
+  }
+}
+
+/** Whether a person sits at this computer. Over SSH the browser would open on the other one. */
+function hasScreen(): boolean {
+  const { SSH_CONNECTION, SSH_TTY, CI } = process.env;
+  return process.stdin.isTTY === true && process.stdout.isTTY === true && !SSH_CONNECTION && !SSH_TTY && !CI;
+}
+
+async function agentsPage(space: string | undefined, api: string): Promise<number> {
+  const interrupt = interruptible(true);
+  const key = (process.env.MIRABASE_API_KEY ?? "").trim();
+  try {
+    return await pageCommand({
+      api,
+      origin: originOf(api),
+      cloud: normaliseApi(api) === normaliseApi(DEFAULT_API),
+      ...(space === undefined ? {} : { space }),
+      ...(key === "" ? {} : { key }),
+      connect: (one) => client(api, one),
+      signal: interrupt.signal,
+      interrupt: interrupt.stop,
+    });
+  } finally {
+    interrupt.done();
+  }
+}
+
+/** Ctrl-C stops after the item in flight; a second one quits at once. */
+function interruptible(asJson: boolean): { readonly signal: AbortSignal; readonly stop: () => void; readonly done: () => void } {
+  const controller = new AbortController();
+  let interruptions = 0;
+  const stop = () => {
+    interruptions += 1;
+    if (interruptions > 1) process.exit(130);
+    if (!asJson) process.stderr.write("\nStopping after the item in flight. Press Ctrl-C again to quit at once.\n");
+    controller.abort();
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+  return {
+    signal: controller.signal,
+    stop,
+    done: () => {
+      process.off("SIGINT", stop);
+      process.off("SIGTERM", stop);
+    },
+  };
+}
+
 /** Reads the inputs; when a named source refuses them and they look like another, says which. */
 function plan(source: Source, inputs: readonly Input[], options: Parameters<typeof planInputs>[2], named: boolean): Plan {
   try {
@@ -392,6 +477,7 @@ async function main(args: readonly string[]): Promise<number> {
   }
   if (args[0] === "pull") return pullCommand(args.slice(1));
   if (args[0] === "undo") return undoCommand(args.slice(1));
+  if (args[0] === "agents") return agents(args.slice(1));
   if (args[0] === "help") {
     if (args.length === 1) {
       console.log(USAGE);
@@ -405,7 +491,11 @@ async function main(args: readonly string[]): Promise<number> {
       console.log(UNDO_HELP);
       return 0;
     }
-    throw new UsageError("Usage: mirabase-migrate help [pull|undo]");
+    if (args.length === 2 && args[1] === "agents") {
+      console.log(AGENTS_HELP);
+      return 0;
+    }
+    throw new UsageError("Usage: mirabase-migrate help [pull|undo|agents]");
   }
   const { positional, values, switches } = parse(args);
   if (switches.has("--help") || switches.has("-h") || args.length === 0) {
@@ -413,6 +503,7 @@ async function main(args: readonly string[]): Promise<number> {
     return 0;
   }
   if (values.has("--out") || values.has("--source-url")) throw new UsageError("--out and --source-url apply to `pull mem0`, not an import.");
+  if (values.has("--decisions") || switches.has("--count")) throw new UsageError("--decisions and --count apply to `agents` only.");
   if (values.has("--space-prefix") && !switches.has("--space-per-user")) throw new UsageError("--space-prefix applies with --space-per-user only.");
   const first = positional[0];
   const alias = first !== undefined && Object.hasOwn(SOURCE_ALIASES, first) ? SOURCE_ALIASES[first] : undefined;
@@ -526,16 +617,7 @@ async function main(args: readonly string[]): Promise<number> {
       // Best effort only.
     }
   }
-  const controller = new AbortController();
-  let interruptions = 0;
-  const stop = () => {
-    interruptions += 1;
-    if (interruptions > 1) process.exit(130);
-    if (!asJson) process.stderr.write("\nStopping after the item in flight. Press Ctrl-C again to quit at once.\n");
-    controller.abort();
-  };
-  process.on("SIGINT", stop);
-  process.on("SIGTERM", stop);
+  const interrupt = interruptible(asJson);
   let report: Report;
   writing = true;
   try {
@@ -545,14 +627,13 @@ async function main(args: readonly string[]): Promise<number> {
       redactSecrets: redact,
       provenance,
       verify: !switches.has("--no-verify"),
-      signal: controller.signal,
+      signal: interrupt.signal,
       apiOrigin: originOf(api),
       onProgress: progressPrinter(current.items.length, asJson),
       onWait: asJson ? undefined : (message) => process.stderr.write(`\n${message}\n`),
     });
   } finally {
-    process.off("SIGINT", stop);
-    process.off("SIGTERM", stop);
+    interrupt.done();
   }
   if (asJson) console.log(JSON.stringify({ applied: true, summary: summarize(current), report, state: stateFile }, null, 2));
   else printReport(current, report, { api, stateFile });

@@ -19,6 +19,7 @@ export type Source =
   | "supermemory"
   | "cognee"
   | "markdown"
+  | "agents"
   | "generic";
 
 /** Provenance carried onto Mirabase metadata: string values, or lists of them. */
@@ -53,7 +54,13 @@ export type PlanItem =
   | (ItemBase & { readonly type: "memory"; readonly text: string; readonly memoryKind: string })
   | (ItemBase & { readonly type: "text"; readonly title: string; readonly text: string })
   | (ItemBase & { readonly type: "conversation"; readonly sessionId: string; readonly title?: string; readonly messages: readonly PlanMessage[]; readonly start: number })
-  | (ItemBase & { readonly type: "file"; readonly path: string; readonly text: string });
+  | (ItemBase & {
+      readonly type: "file";
+      readonly path: string;
+      readonly text: string;
+      /** Mirabase stores and finds the file, and distils no memories from it. */
+      readonly memoryExclude?: true;
+    });
 
 export interface Skipped {
   /** A code; `skipLabel` turns it into words. */
@@ -319,6 +326,12 @@ function timeOf(item: PlanItem): string | undefined {
   return (typeof updated === "string" ? updated : undefined) ?? item.occurredAt ?? (typeof created === "string" ? created : undefined);
 }
 
+/** The project the source filed an item under, or "" when it names none. */
+function projectOf(item: PlanItem): string {
+  const project = item.meta?.source_project;
+  return typeof project === "string" ? project : "";
+}
+
 /** True when the source says `item` changed after `other`. */
 export function changedLater(item: PlanItem, other: PlanItem): boolean {
   const mine = timeOf(item);
@@ -329,14 +342,15 @@ export function changedLater(item: PlanItem, other: PlanItem): boolean {
 /**
  * The same item read twice (two files that overlap, a list that repeats a row) is planned once. When the two copies
  * differ, the one the source changed last is kept, whatever order the files were named in; without dates to tell,
- * the first is kept and counted as such. Rows of two users are never copies of each other, also with the same id.
+ * the first is kept and counted as such. Rows of two users are never copies of each other, also with the same id, and
+ * neither are the same words of two projects: each says something about its own.
  */
 export function unique(items: readonly PlanItem[], skipped: SkipLog): PlanItem[] {
   const at = new Map<string, number>();
   const kept: PlanItem[] = [];
   for (const item of items) {
     const byKey = `${item.key}\u0000${item.owner ?? ""}`;
-    const byText = item.type === "memory" ? `memory\u0000${item.owner ?? ""}\u0000${item.text.trim()}` : undefined;
+    const byText = item.type === "memory" ? `memory\u0000${item.owner ?? ""}\u0000${projectOf(item)}\u0000${item.text.trim()}` : undefined;
     const index = at.get(byKey) ?? (byText === undefined ? undefined : at.get(byText));
     if (index === undefined) {
       at.set(byKey, kept.length);

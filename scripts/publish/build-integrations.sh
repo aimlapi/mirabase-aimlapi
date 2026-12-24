@@ -99,10 +99,10 @@ JS
   # npm shows the README without the repository around it: its relative links point at the release tag, as on PyPI.
   [ ! -f "$copy/README.md" ] || "$python" -I scripts/publish/absolute-readme-links.py "$folder" "$copy/README.md" "$version"
   tgz=$(cd "$copy" && npm pack --silent --pack-destination "$out")
-  # Nothing but compiled output, the MCP package's host configs and the package's own documents. Listed first, so a
-  # tarball that cannot be read stops here instead of passing the check.
+  # Nothing but compiled output, the files of the importer's local page, the MCP package's host configs and the
+  # package's own documents. Listed first, so a tarball that cannot be read stops here instead of passing the check.
   listing=$(tar -tzf "$out/$tgz")
-  if grep -Ev '^package/(dist/.+\.(js|d\.ts)|hosts/.+|package\.json|README\.md|LICENSE|NOTICE)$' <<<"$listing"; then
+  if grep -Ev '^package/(dist/.+\.(js|d\.ts)|dist/agents-app/page/(index\.html|page\.css|wordmark\.svg|Geist(Mono)?-Variable\.woff2|Geist-OFL\.txt)|hosts/.+|package\.json|README\.md|LICENSE|NOTICE)$' <<<"$listing"; then
     echo "build-integrations: unexpected files in $tgz (above)" >&2
     exit 1
   fi

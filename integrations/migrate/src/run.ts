@@ -14,6 +14,7 @@ export interface Target {
     create(body: { scope: "project"; kind: string; text: string }, options?: { idempotencyKey?: string }): Promise<unknown>;
     correct?(memoryId: string, text: string, options?: { idempotencyKey?: string }): Promise<unknown>;
     get?(memoryId: string): Promise<unknown>;
+    list?(options?: { limit?: number; status?: "confirmed" | "superseded" }): AsyncIterable<unknown>;
     forget?(memoryId: string): Promise<unknown>;
   };
   readonly entries: {
@@ -31,7 +32,10 @@ export interface Target {
       options: { sessionId: string; title?: string; metadata?: Metadata; redactSecrets?: boolean; idempotencyKey?: string },
     ): Promise<unknown>;
   };
-  readonly files: { write(path: string, body: string, options?: { idempotencyKey?: string; metadata?: Metadata; occurredAt?: string }): Promise<unknown> };
+  readonly files: {
+    write(path: string, body: string, options?: { idempotencyKey?: string; metadata?: Metadata; occurredAt?: string; memoryExclude?: boolean }): Promise<unknown>;
+    revert?(path: string, versionId: string): Promise<unknown>;
+  };
   readonly usage?: { limits?(): Promise<unknown> } | undefined;
   readonly spaces?: { get?(spaceId: string): Promise<unknown> } | undefined;
   space(spaceId: string): Target;
@@ -65,6 +69,12 @@ export interface ApplyOptions extends Placement {
   readonly redactSecrets?: boolean | undefined;
   /** Write provenance metadata onto each memory's Entry (one more request per memory). Default true. */
   readonly provenance?: boolean | undefined;
+  /**
+   * Names this run in the log, so it can be undone alone: every record carries it, and a record that replaces another
+   * keeps the earlier one. It is also part of every idempotency key: what a run wrote and an undo took back is written
+   * again by the next run, and a run that was cut short goes on under its own name.
+   */
+  readonly run?: string | undefined;
   /** Read a sample back after writing. Default false. */
   readonly verify?: boolean | undefined;
   /** Stops the run after the item in flight. */
@@ -75,8 +85,18 @@ export interface ApplyOptions extends Placement {
   readonly apiOrigin?: string | undefined;
   readonly onProgress?: ((progress: Progress) => void) | undefined;
   /** Told when the run waits on a rate limit or a lost connection. */
-  readonly onWait?: ((message: string) => void) | undefined;
+  readonly onWait?: ((message: string, wait: Wait) => void) | undefined;
 }
+
+/** What a run waits for, for a caller that says it in its own words. */
+export interface Wait {
+  readonly reason: "rate_limit" | "connection";
+  readonly seconds: number;
+}
+
+/** Why no further call could succeed: the key was refused, may not do this, or its plan is unpaid; the quota is used up;
+ * still too busy after waiting; out of reach; the settings are wrong; or item after item failed the same way. */
+export type StopReason = "key" | "not_allowed" | "plan" | "quota" | "busy" | "unreachable" | "settings" | "repeated";
 
 export interface Progress {
   readonly done: number;
@@ -137,6 +157,7 @@ export interface Report {
   readonly notes: readonly string[];
   /** Set when the run stopped early because no further write could succeed. */
   readonly stopped?: string;
+  readonly stoppedBy?: StopReason;
   readonly interrupted?: boolean;
   readonly verification?: Verification;
 }
@@ -317,9 +338,16 @@ export function idempotencyKeyOf(source: string, key: string, digest: string, st
 }
 
 /** Errors after which trying the next item is pointless. */
-class Stop extends Error {}
+export class Stop extends Error {
+  constructor(
+    message: string,
+    readonly reason: StopReason,
+  ) {
+    super(message);
+  }
+}
 
-interface ErrorFacts {
+export interface ErrorFacts {
   readonly status: number | undefined;
   readonly code: string | undefined;
   readonly retryAfterSeconds: number | undefined;
@@ -327,7 +355,7 @@ interface ErrorFacts {
   readonly name: string | undefined;
 }
 
-function factsOf(error: unknown): ErrorFacts {
+export function factsOf(error: unknown): ErrorFacts {
   const fields = isObject(error) || error instanceof Error ? (error as unknown as Record<string, unknown>) : {};
   return {
     status: typeof fields.status === "number" ? fields.status : undefined,
@@ -345,12 +373,13 @@ function messageOf(error: unknown): string {
 const NETWORK_WAITS = [2, 8, 30];
 const MAX_RATE_WAITS = 5;
 
-interface Runner {
+export interface Runner {
   waited: number;
   attempt<T>(call: () => Promise<T>): Promise<T>;
 }
 
-function runner(options: ApplyOptions): Runner {
+/** Repeats a call that a rate limit or a lost connection stopped, and throws {@link Stop} when no call can succeed. */
+export function runner(options: Pick<ApplyOptions, "sleep" | "onWait" | "apiOrigin">): Runner {
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const state = {
     waited: 0,
@@ -363,24 +392,24 @@ function runner(options: ApplyOptions): Runner {
         } catch (error) {
           const facts = factsOf(error);
           const { status, code } = facts;
-          if (status === 401 || status === 402 || status === 403) throw new Stop(messageOf(error));
+          if (status === 401 || status === 402 || status === 403) throw new Stop(messageOf(error), status === 401 ? "key" : status === 402 ? "plan" : "not_allowed");
           const quota = code === "quota_exceeded" || facts.limit === "quota_exceeded" || (facts.retryAfterSeconds === undefined && code?.includes("quota") === true);
-          if (status === 429 && quota) throw new Stop("Your plan's monthly write quota is used up.");
+          if (status === 429 && quota) throw new Stop("Your plan's monthly write quota is used up.", "quota");
           if (status === 429 || (status === 409 && code === "space_busy")) {
-            if (rateWaits >= MAX_RATE_WAITS) throw new Stop(`Still rate limited after ${String(MAX_RATE_WAITS)} waits: ${messageOf(error)}`);
+            if (rateWaits >= MAX_RATE_WAITS) throw new Stop(`Still rate limited after ${String(MAX_RATE_WAITS)} waits: ${messageOf(error)}`, "busy");
             const seconds = Math.min(facts.retryAfterSeconds ?? 5, 600);
-            options.onWait?.(`Rate limited. Waiting ${String(seconds)} s.`);
+            options.onWait?.(`Rate limited. Waiting ${String(seconds)} s.`, { reason: "rate_limit", seconds });
             rateWaits += 1;
             state.waited += seconds;
             await sleep(seconds * 1000);
             continue;
           }
           const configError = facts.name === "MirabaseConfigError" || (status === 0 && code !== undefined && code !== "connection_error");
-          if (configError) throw new Stop(messageOf(error));
+          if (configError) throw new Stop(messageOf(error), "settings");
           if (status === undefined || status === 0) {
             const seconds = NETWORK_WAITS[networkTries];
-            if (seconds === undefined) throw new Stop(`Cannot reach ${options.apiOrigin ?? "Mirabase"}.`);
-            options.onWait?.(`Connection lost. Retrying in ${String(seconds)} s.`);
+            if (seconds === undefined) throw new Stop(`Cannot reach ${options.apiOrigin ?? "Mirabase"}.`, "unreachable");
+            options.onWait?.(`Connection lost. Retrying in ${String(seconds)} s.`, { reason: "connection", seconds });
             networkTries += 1;
             state.waited += seconds;
             await sleep(seconds * 1000);
@@ -565,6 +594,7 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
   const spaceCounts = new Map<string, { id: string; externalId?: string; written: number }>();
   const samples: Sample[] = [];
   let stopped: string | undefined;
+  let stoppedBy: StopReason | undefined;
   let interrupted = false;
   let notAttempted = 0;
   let lastFailure = "";
@@ -590,13 +620,14 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
     }
   };
 
-  const base = (item: PlanItem, destination: Destination): StateRecord => ({
+  const base = (item: PlanItem, destination: Destination, replaced?: StateRecord): StateRecord => ({
     k: item.key,
     d: digestMark(item.digest),
     t: item.type,
     sp: destination.id,
     ...(item.sourceId === undefined ? {} : { sid: item.sourceId }),
     ...(item.owner === undefined ? {} : { o: item.owner }),
+    ...(options.run === undefined ? {} : { r: options.run, ...(replaced === undefined ? {} : { pv: replaced }) }),
   });
 
   const writeMemory = async (item: PlanItem & { type: "memory" }, destination: Destination, record: StateRecord | undefined, correcting: boolean, idempotencyKey: string): Promise<void> => {
@@ -619,7 +650,7 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
         stop = error as Stop;
       }
     }
-    ledger.record({ ...base(item, destination), ...(id === undefined ? {} : { id }), ...(entry === undefined ? {} : { e: entry }), p: patched ? 1 : 0, ...(pre ? { pre: 1 as const } : {}) });
+    ledger.record({ ...base(item, destination, correcting ? record : undefined), ...(id === undefined ? {} : { id }), ...(entry === undefined ? {} : { e: entry }), p: patched ? 1 : 0, ...(pre ? { pre: 1 as const } : {}) });
     if (!patched) provenancePending += 1;
     if (id !== undefined) samples.push({ target: destination.target, kind: "memory", id, text: item.text });
     if (stop !== undefined) {
@@ -660,7 +691,8 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
     const state = ledger.has(item);
     const record = ledger.recordOf(item);
     // A revert must not replay the original write, but retrying the same change must keep its key.
-    const keyFor = (start?: number) => idempotencyKeyOf(plan.source, item.key, item.digest, start, state === "changed" ? record?.d : undefined);
+    const named = options.run === undefined ? item.key : `${item.key}\u0000${options.run}`;
+    const keyFor = (start?: number) => idempotencyKeyOf(plan.source, named, item.digest, start, state === "changed" ? record?.d : undefined);
     const destination = destinationOf(item.owner);
     let counted: "written" | "updated" | "done" | "left" = "written";
     try {
@@ -762,10 +794,14 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
             idempotencyKey: keyFor(),
             metadata: provenance(item, plan.source),
             ...(item.occurredAt === undefined ? {} : { occurredAt: item.occurredAt }),
+            ...(item.memoryExclude === true ? { memoryExclude: true } : {}),
           }),
         );
         const entry = entryIdOf(result);
-        ledger.record({ ...base(item, destination), ...(entry === undefined ? {} : { e: entry }) });
+        const version = field(result, "version_id");
+        // A file that was at this path before this import is not taken away with it.
+        const there = options.run !== undefined && record === undefined && isObject(result) && (result.previous_version_id !== undefined || result.version_created === false);
+        ledger.record({ ...base(item, destination, record), ...(entry === undefined ? {} : { e: entry }), ...(options.run === undefined || version === undefined ? {} : { v: version }), ...(there ? { pre: 1 as const } : {}) });
         if (entry !== undefined) samples.push({ target: destination.target, kind: "entry", id: entry });
       }
     } catch (error) {
@@ -777,6 +813,7 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
         if (!wroteFirst) failed.push({ key: item.key, type: item.type, message, ...(item.sourceId === undefined ? {} : { sourceId: item.sourceId }) });
         notAttempted = items.length - index - 1;
         stopped = message;
+        stoppedBy = error.reason;
         break;
       }
       // Not an API error (progress could not be saved, for one): stop here and say why.
@@ -794,6 +831,7 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
       lastFailure = signature;
       if (sameFailures >= 5) {
         stopped = `Five items in a row failed the same way: ${message}`;
+        stoppedBy = "repeated";
         notAttempted = items.length - index - 1;
         break;
       }
@@ -839,6 +877,7 @@ export async function applyPlan(target: Target, plan: Plan, options: ApplyOption
     withheld,
     notes,
     ...(stopped === undefined ? {} : { stopped }),
+    ...(stoppedBy === undefined ? {} : { stoppedBy }),
     ...(interrupted ? { interrupted } : {}),
   };
   if (options.verify === true) return { ...report, verification: await verify(samples) };
@@ -892,8 +931,11 @@ export interface UndoReport {
   readonly forgotten: number;
   readonly deleted: number;
   readonly keptPreexisting: number;
+  /** Memories and files whose earlier contents were put back. Only for an import that keeps its runs apart. */
+  readonly restored?: number;
   readonly failed: readonly { readonly key: string; readonly message: string }[];
   readonly stopped?: string;
+  readonly stoppedBy?: StopReason;
 }
 
 /** The memory or Entry a record names in Mirabase (ids are unique across Spaces), or undefined when it names none. */

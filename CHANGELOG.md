@@ -90,6 +90,13 @@ Template for each release. Keep the headings in this order and leave out the emp
   state can be restored only by the SDK that wrote it.
 - `mirabase-llamaindex`: `MirabaseMemory`, LlamaIndex's `Memory` that puts the context of a `MirabaseMemoryBlock` at the
   end of the user message it was read for and keeps it there in later requests.
+- `@mirabase/migrate`: `mirabase-migrate agents` imports what the coding agents on a computer remember (Claude Code,
+  Codex, Cursor, Gemini CLI, Hermes, GitHub Copilot and eight more) into the person's own Space. It opens a page on the
+  computer, in Chinese or English: look, untick, import, undo. Nothing is sent before Import is pressed, and the page
+  never gets the key. Equal statements are imported once, statements that differ in one word are asked about, and what
+  looks like a password is left out. `--text` and `--apply` do the same in the terminal. Running it again sends only
+  what is new. `agents undo` takes the last import back and leaves what was changed in Mirabase since.
+  `--count` prints numbers only.
 - Search hits and context items have an optional `index_failed` (only `true`, next to `freshness: "pending_index"`):
   indexing that version failed, and it is found by its words only. `fields` on a search accepts the name, and the
   TypeScript, Python and Go SDKs have it.
@@ -482,6 +489,12 @@ Template for each release. Keep the headings in this order and leave out the emp
   replaced the first user's memory. The same holds for conversations with one session id in two users' files. Run an
   earlier import again with the same log to write what was missing: rows already imported are passed over. The log now
   also keeps the user each item was filed under.
+- `@mirabase/migrate`: more notes that hold a credential are held back: keys of Stripe, GitLab, npm, Hugging Face and
+  PyPI, `AIza` and `ASIA` keys, Telegram, xAI and Google tokens, passwords in web and database addresses, passwords named
+  in Chinese or as part of a longer name (`DB_PASSWORD`, `client_secret`), recovery codes, PINs and
+  logins. A sentence such as "Password: reset page moved" is no longer taken for one.
+- `@mirabase/migrate`: the same words filed under two projects of one export are planned for each of them, no longer
+  for the first one only.
 - `@mirabase/migrate`: changed items include the previous recorded content digest in their Idempotency-Key, so an
   import, edit and revert within the server's 24-hour window no longer replays the original import response.
 - TypeScript SDK: multipart uploads now validate `part_size` and `part_number` bounds before slicing or looping and

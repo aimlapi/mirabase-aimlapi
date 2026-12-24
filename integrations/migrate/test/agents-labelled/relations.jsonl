@@ -1,0 +1,94 @@
+{"type":"distinct","a":"reply-zh","b":"reply-en-commit","reason":"other_subject"}
+{"type":"contradicts","a":"reply-zh","b":"reply-en","reason":"opposite value, no text says which one still holds"}
+{"type":"distinct","a":"no-emoji","b":"emoji-changelog","reason":"condition"}
+{"type":"contradicts","a":"short-answers","b":"long-answers","reason":"short against long"}
+{"type":"distinct","a":"tabs-global","b":"tabs-4","reason":"global_and_project"}
+{"type":"distinct","a":"ask-before-delete","b":"never-delete-migrations","reason":"other_subject"}
+{"type":"distinct","a":"ask-before-delete","b":"ask-before-push","reason":"other_subject"}
+{"type":"contradicts","a":"dark-theme","b":"light-shots","reason":"dark against light for the same screenshots"}
+{"type":"supersedes","a":"timezone-new","b":"timezone-old","reason":"the newer text names the old value and the date"}
+{"type":"contains","a":"role-long","b":"role","reason":"the longer one repeats it and adds two facts"}
+{"type":"distinct","a":"mara","b":"acen","reason":"other_person"}
+{"type":"distinct","a":"mara","b":"mara-tidepool","reason":"other_project"}
+{"type":"distinct","a":"pnpm-lamplight","b":"pnpm-pothos","reason":"other_project"}
+{"type":"distinct","a":"pnpm-lamplight","b":"npm-site","reason":"other_project"}
+{"type":"contradicts","a":"uv-tidepool","b":"poetry-tidepool","reason":"two tools for one job, no text says which one still holds"}
+{"type":"supersedes","a":"node-24","b":"node-22","reason":"the newer text names the old value and the date"}
+{"type":"distinct","a":"node-24","b":"node-24-pothos","reason":"other_project"}
+{"type":"distinct","a":"port-5180","b":"port-5181","reason":"other_subject"}
+{"type":"distinct","a":"port-5180","b":"port-8000","reason":"other_project"}
+{"type":"contradicts","a":"port-8000","b":"port-8080-tidepool","reason":"two numbers for one thing, only file times to compare"}
+{"type":"distinct","a":"test-unit","b":"test-e2e","reason":"other_subject"}
+{"type":"distinct","a":"test-before-commit","b":"test-before-commit-tidepool","reason":"other_project"}
+{"type":"distinct","a":"test-before-commit","b":"test-before-push","reason":"condition"}
+{"type":"distinct","a":"lint-ruff","b":"lint-biome","reason":"other_project"}
+{"type":"supersedes","a":"retry-5","b":"retry-3","reason":"the newer text names the old value, the date and the reason"}
+{"type":"distinct","a":"retry-3","b":"retry-download","reason":"other_subject"}
+{"type":"contradicts","a":"timeout-30","b":"timeout-60","reason":"two numbers, neither says it changed"}
+{"type":"distinct","a":"timeout-30","b":"timeout-30-min","reason":"other_subject"}
+{"type":"distinct","a":"upload-10mb","b":"upload-100mb","reason":"other_subject"}
+{"type":"supersedes","a":"cache-60","b":"cache-300","reason":"the newer text names the old value, the date and the reason"}
+{"type":"distinct","a":"no-default-export","b":"default-export-pages","reason":"condition"}
+{"type":"distinct","a":"force-push-never","b":"force-push-main","reason":"condition"}
+{"type":"contradicts","a":"comments-few","b":"comments-all","reason":"few against all"}
+{"type":"contradicts","a":"weekend-deploy","b":"weekend-deploy-ok","reason":"negation of the same statement"}
+{"type":"distinct","a":"analytics-off","b":"analytics-crash","reason":"condition"}
+{"type":"contains","a":"postgres-over-mysql","b":"postgres-short","reason":"same fact without the reason"}
+{"type":"distinct","a":"postgres-short","b":"postgres-pothos","reason":"other_project"}
+{"type":"supersedes","a":"duckdb-tidepool","b":"pandas-tidepool","reason":"the newer text names what it replaced and when"}
+{"type":"distinct","a":"magic-link","b":"staff-password","reason":"condition"}
+{"type":"distinct","a":"utc","b":"utc-tidepool","reason":"other_project"}
+{"type":"supersedes","a":"palette-new","b":"palette-old","reason":"the newer text names the old value, the date and the reason"}
+{"type":"distinct","a":"font","b":"font-tern","reason":"other_project"}
+{"type":"contradicts","a":"graphql-no","b":"graphql-yes","reason":"one says rejected, one says used"}
+{"type":"distinct","a":"license-mit","b":"license-cc","reason":"other_subject"}
+{"type":"contains","a":"release-tuesday-reason","b":"release-tuesday","reason":"same rule with its reason"}
+{"type":"distinct","a":"release-tuesday","b":"release-thursday","reason":"other_project"}
+{"type":"supersedes","a":"ios-18","b":"ios-17","reason":"the newer text ends the old value with a date"}
+{"type":"distinct","a":"vat","b":"vat-reduced","reason":"other_subject"}
+{"type":"distinct","a":"howto-release-lamplight","b":"howto-release-chickadee","reason":"other_project"}
+{"type":"distinct","a":"howto-restore-db","b":"howto-backup-db","reason":"other_subject"}
+{"type":"distinct","a":"port-5180","b":"tmp-port-busy","reason":"condition"}
+{"type":"supersedes","a":"launched","b":"old-beta","reason":"the launch happened after the plan"}
+{"type":"supersedes","a":"old-coverage-2","b":"old-coverage","reason":"the newer text names the old value and the date"}
+{"type":"supersedes","a":"old-migration-done","b":"old-migration","reason":"finished later, with a date"}
+{"type":"supersedes","a":"old-bug-fixed","b":"old-bug-open","reason":"fixed later, with a date"}
+{"type":"distinct","a":"small-commits","b":"small-prs","reason":"other_subject"}
+{"type":"distinct","a":"no-new-deps","b":"no-new-deps-pothos","reason":"other_project"}
+{"type":"distinct","a":"no-new-deps","b":"new-deps-ok","reason":"other_project"}
+{"type":"distinct","a":"copy-plain","b":"copy-no-exclaim","reason":"other_subject"}
+{"type":"distinct","a":"date-iso","b":"date-ui","reason":"condition"}
+{"type":"supersedes","a":"clients-three","b":"clients","reason":"the newer text is dated and holds the old list plus one"}
+{"type":"contains","a":"repo-layout","b":"repo-layout-short","reason":"half of the same statement"}
+{"type":"distinct","a":"data-dir","b":"data-dir-out","reason":"other_subject"}
+{"type":"contains","a":"no-mock-db","b":"no-mock-db-short","reason":"same rule without the reason"}
+{"type":"distinct","a":"no-mock-db","b":"mock-network","reason":"other_project"}
+{"type":"contains","a":"swiftui","b":"swiftui-short","reason":"same fact without the exception"}
+{"type":"contradicts","a":"backup-daily","b":"backup-weekly","reason":"nightly against weekly"}
+{"type":"supersedes","a":"standup-new","b":"standup","reason":"the newer text names the old value and the date"}
+{"type":"distinct","a":"icons","b":"icons-chickadee","reason":"other_project"}
+{"type":"distinct","a":"review-two","b":"review-one","reason":"condition"}
+{"type":"distinct","a":"staging-seed","b":"prod-seed","reason":"condition"}
+{"type":"distinct","a":"pnpm-global","b":"pnpm-lamplight","reason":"global_and_project"}
+{"type":"distinct","a":"pnpm-global","b":"pnpm-pothos","reason":"global_and_project"}
+{"type":"distinct","a":"pnpm-global","b":"npm-site","reason":"global_and_project"}
+{"type":"distinct","a":"tests-real-global","b":"no-mock-db","reason":"global_and_project"}
+{"type":"distinct","a":"node-24-global","b":"node-24","reason":"other_subject"}
+{"type":"distinct","a":"state-lib","b":"state-lib-tern","reason":"other_project"}
+{"type":"distinct","a":"css-modules","b":"tailwind-tern","reason":"other_project"}
+{"type":"distinct","a":"any-type","b":"any-type-tests","reason":"condition"}
+{"type":"contradicts","a":"quotes-double","b":"quotes-single","reason":"double against single in one project"}
+{"type":"supersedes","a":"i18n-four","b":"i18n","reason":"the newer text is dated and names the old count"}
+{"type":"distinct","a":"breakpoints","b":"breakpoints-tern","reason":"other_project"}
+{"type":"distinct","a":"seat-hold","b":"seat-hold-group","reason":"condition"}
+{"type":"supersedes","a":"seat-hold-new","b":"seat-hold","reason":"the newer text names the old value and the date"}
+{"type":"distinct","a":"books-limit","b":"books-limit-staff","reason":"other_person"}
+{"type":"contradicts","a":"csv-sep","b":"csv-sep-comma","reason":"two separators for one export"}
+{"type":"contradicts","a":"lock-app","b":"lock-app-on","reason":"off against on by default"}
+{"type":"distinct","a":"deadline-report","b":"deadline-report-q","reason":"other_subject"}
+{"type":"distinct","a":"units","b":"units-export","reason":"condition"}
+{"type":"contradicts","a":"meeting-morning","b":"meeting-morning-not","reason":"negation of the same statement"}
+{"type":"contains","a":"pothos-hosting","b":"pothos-hosting-short","reason":"same fact with less detail"}
+{"type":"contains","a":"devon","b":"devon-short","reason":"same fact with less detail"}
+{"type":"contains","a":"branch-names","b":"branch-names-short","reason":"half of the same rule"}
+{"type":"contains","a":"map-lib","b":"map-lib-short","reason":"same decision without the reason"}

@@ -1,0 +1,401 @@
+{"id":"m001","agent":"claude-code","project":"pothos","date":"2026-04-02","date_from":"content","lang":"en","text":"Do not add a dependency to pothos without asking."}
+{"id":"m002","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"zh","text":"项目都放在 ~/work，一个项目一个文件夹。"}
+{"id":"m003","agent":"gemini","project":"lamplight","date":"2026-04-02","date_from":"file_time","lang":"en","text":"Start the lamplight dev server, then open localhost:5180."}
+{"id":"m004","agent":"codex","project":"pothos","date":"2026-03-21","date_from":"file_time","lang":"zh","text":"pothos 的金额用整数分存储，绝不用浮点数。"}
+{"id":"m005","agent":"hermes","project":"lamplight","date":"2026-05-28","date_from":"content","lang":"zh","text":"测试库的密码是 Example-Not-Real-42。"}
+{"id":"m006","agent":"claude-code","project":"lamplight","date":"2026-07-01","date_from":"content","lang":"en","text":"The booking table migration of lamplight finished on 2026-06-30, all 90 tenants moved."}
+{"id":"m007","agent":"codex","project":"chickadee","date":"2026-06-03","date_from":"file_time","lang":"zh","text":"chickadee 的日记存在手机上的 SQLite 里，这样离线也能用。"}
+{"id":"m008","agent":"codex","project":"lamplight","date":"2026-06-09","date_from":"file_time","lang":"zh","text":"lamplight 支付相关的改动要两个人审。"}
+{"id":"m009","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Keep pull requests small, one topic per pull request."}
+{"id":"m010","agent":"hermes","project":"tidepool","date":"2026-05-30","date_from":"content","lang":"en","text":"The quarterly report of tidepool is due on the 15th."}
+{"id":"m011","agent":"claude-code","project":"chickadee","date":"2026-11-05","date_from":"content","lang":"en","text":"From version 2.0 chickadee requires iOS 18; iOS 17 support ended on 2026-11-05."}
+{"id":"m012","agent":"gemini","project":"lamplight","date":"2026-06-08","date_from":"file_time","lang":"zh","text":"lamplight 周五不部署。"}
+{"id":"m013","agent":"gemini","project":"tidepool","date":"2026-05-12","date_from":"file_time","lang":"zh","text":"tidepool 开发服务器的端口是 8000。"}
+{"id":"m014","agent":"hermes","project":"lamplight","date":"2026-03-12","date_from":"content","lang":"en","text":"We chose PostgreSQL over MySQL for lamplight on 2026-03-09, since overlapping bookings need exclusion constraints."}
+{"id":"m015","agent":"claude-code","project":"tern-site","date":"2026-07-08","date_from":"content","lang":"en","text":"The texts of tern-site are under CC BY 4.0."}
+{"id":"m016","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"zh","text":"提交要小 一次提交只做一件事"}
+{"id":"m017","agent":"claude-code","project":null,"date":"2026-07-02","date_from":"content","lang":"zh","text":"任何时候都不要打印 API key，一部分也不行。"}
+{"id":"m018","agent":"claude-code","project":"lamplight","date":"2026-04-09","date_from":"content","lang":"en","text":"Branches in lamplight are named type/short-topic, for example fix/seat-overlap, all lower case."}
+{"id":"m019","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"The seat map in lamplight is drawn as SVG."}
+{"id":"m020","agent":"claude-code","project":"chickadee","date":"2026-06-01","date_from":"content","lang":"en","text":"chickadee supports iOS 17 and later."}
+{"id":"m021","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Port 5180 is busy today because of the other checkout, use 5190 for this session."}
+{"id":"m022","agent":"hermes","project":"lamplight","date":"2026-04-03","date_from":"content","lang":"zh","text":"文件按功能分组，不按类型分组。"}
+{"id":"m023","agent":"codex","project":null,"date":"2026-08-11","date_from":"file_time","lang":"zh","text":"回复一律用中文。"}
+{"id":"m024","agent":"codex","project":null,"date":"2026-02-18","date_from":"file_time","lang":"zh","text":"永远不要 force push。"}
+{"id":"m025","agent":"hermes","project":null,"date":"2026-02-12","date_from":"content","lang":"zh","text":"提交要小，一次提交只做一件事。"}
+{"id":"m026","agent":"gemini","project":null,"date":"2026-04-20","date_from":"file_time","lang":"en","text":"Lead with the conclusion, then the reasons. Keep answers short."}
+{"id":"m027","agent":"gemini","project":null,"date":"2026-05-04","date_from":"file_time","lang":"en","text":"Use full words for variable names, no abbreviations."}
+{"id":"m028","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight holds a seat for 15 minutes on the payment page."}
+{"id":"m029","agent":"claude-code","project":"lamplight","date":"2026-06-14","date_from":"content","lang":"en","text":"An error message in lamplight says what happened and what to do next."}
+{"id":"m030","agent":"claude-code","project":"pothos","date":"2026-03-15","date_from":"content","lang":"en","text":"Use pnpm, not npm."}
+{"id":"m031","agent":"codex","project":"lamplight","date":"2026-03-10","date_from":"content","lang":"zh","text":"2026-03-09 决定：lamplight 用 PostgreSQL 不用 MySQL，因为预约时间重叠需要排他约束。"}
+{"id":"m032","agent":"claude-code","project":"tidepool","date":"2026-05-23","date_from":"content","lang":"en","text":"HTTP requests in tidepool time out after 30 seconds."}
+{"id":"m033","agent":"codex","project":"lamplight","date":"2026-03-10","date_from":"file_time","lang":"en","text":"lamplight stores all times in UTC and converts to the library's time zone when showing them."}
+{"id":"m034","agent":"gemini","project":"lamplight","date":"2026-04-02","date_from":"file_time","lang":"en","text":"To run the unit tests of lamplight, use `pnpm test:unit`."}
+{"id":"m035","agent":"gemini","project":"tidepool","date":"2026-05-25","date_from":"file_time","lang":"zh","text":"tidepool 的 HTTP 请求 30 秒超时。"}
+{"id":"m036","agent":"claude-code","project":"tidepool","date":"2026-05-06","date_from":"content","lang":"en","text":"The token budget: 8000 tokens per summary in tidepool."}
+{"id":"m037","agent":"claude-code","project":null,"date":"2026-04-03","date_from":"content","lang":"zh","text":"先说结论，再说理由，回答要短。"}
+{"id":"m038","agent":"claude-code","project":"lamplight","date":"2026-08-27","date_from":"content","lang":"en","text":"Text in lamplight needs a contrast of at least 4.5 to 1."}
+{"id":"m039","agent":"hermes","project":"lamplight","date":"2026-05-28","date_from":"content","lang":"en","text":"The password: reset page of lamplight was removed together with passwords."}
+{"id":"m040","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight supports English, Portuguese and Chinese."}
+{"id":"m041","agent":"claude-code","project":null,"date":"2026-09-02","date_from":"content","lang":"zh","text":"提交信息用英文写。"}
+{"id":"m042","agent":"codex","project":"lamplight","date":"2026-04-10","date_from":"file_time","lang":"zh","text":"lamplight 的后端改动都由 Mara 审。"}
+{"id":"m043","agent":"claude-code","project":"tidepool","date":"2026-05-06","date_from":"content","lang":"zh","text":"Python 依赖用 uv 管理。"}
+{"id":"m044","agent":"claude-code","project":"tern-site","date":"2026-07-08","date_from":"content","lang":"en","text":"The code of tern-site is under the MIT licence."}
+{"id":"m045","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"tern-site uses the Atkinson Hyperlegible font."}
+{"id":"m046","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Never force-push to main in lamplight; on your own branch it is fine."}
+{"id":"m047","agent":"codex","project":"pothos","date":"2026-05-13","date_from":"content","lang":"en","text":"Bug 87 (exports lose the last row) was fixed on 2026-05-12."}
+{"id":"m048","agent":"gemini","project":"lamplight","date":"2026-11-20","date_from":"content","lang":"en","text":"As of 2026-11-20, 34 libraries use lamplight."}
+{"id":"m049","agent":"copilot","project":null,"date":null,"date_from":null,"lang":"en","text":"Use two spaces for indentation."}
+{"id":"m050","agent":"codex","project":"lamplight","date":"2026-03-04","date_from":"file_time","lang":"en","text":"lamplight runs on Node 22."}
+{"id":"m051","agent":"claude-code","project":"lamplight","date":"2026-03-09","date_from":"content","lang":"en","text":"2026-03-09: lamplight uses PostgreSQL instead of MySQL because we need exclusion constraints for overlapping bookings."}
+{"id":"m052","agent":"hermes","project":null,"date":"2026-05-02","date_from":"content","lang":"zh","text":"日期写成 YYYY-MM-DD。"}
+{"id":"m053","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight layout: apps/api is the server, apps/web is the web app."}
+{"id":"m054","agent":"hermes","project":"pothos","date":"2026-04-29","date_from":"content","lang":"zh","text":"待办：导入银行对账单（4 月底前）。"}
+{"id":"m055","agent":"hermes","project":null,"date":"2026-02-12","date_from":"content","lang":"en","text":"Get my permission before removing a file."}
+{"id":"m056","agent":"claude-code","project":"pothos","date":"2026-04-02","date_from":"content","lang":"mixed","text":"银行沙盒的 client secret: example-secret-not-real-5511"}
+{"id":"m057","agent":"claude-code","project":"lamplight","date":"2026-08-08","date_from":"content","lang":"en","text":"Devon told the user in private that they plan to leave the team in spring."}
+{"id":"m058","agent":"claude-code","project":"tidepool","date":"2026-05-06","date_from":"file_time","lang":"en","text":"[testing.md](testing.md) - how tests are run"}
+{"id":"m059","agent":"gemini","project":"tidepool","date":"2026-08-15","date_from":"file_time","lang":"zh","text":"tidepool 补一个月的数据：先设开始日期，用 --dry-run 跑一次导入，比对行数，再去掉 --dry-run 正式跑。"}
+{"id":"m060","agent":"copilot","project":"tern-site","date":null,"date_from":null,"lang":"zh","text":"tern-site 的样式用 Tailwind。"}
+{"id":"m061","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"The dev server of tidepool listens on port 8000."}
+{"id":"m062","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Use double quotes for strings."}
+{"id":"m063","agent":"hermes","project":null,"date":"2026-09-01","date_from":"content","lang":"en","text":"Monthly invoice: export hours from the tracker, group them by client, fill the template, save as PDF, send it by the fifth of the month."}
+{"id":"m064","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"字符串用双引号。"}
+{"id":"m065","agent":"claude-code","project":"tern-site","date":"2026-07-07","date_from":"content","lang":"zh","text":"这个项目用 npm，不用 pnpm。"}
+{"id":"m066","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"Avoid abbreviations in variable names; spell the words out."}
+{"id":"m067","agent":"codex","project":null,"date":"2026-02-18","date_from":"file_time","lang":"en","text":"Ask before pushing to a remote."}
+{"id":"m068","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"Use npm here, not pnpm."}
+{"id":"m069","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"zh","text":"回复和文件里都不要用表情符号。"}
+{"id":"m070","agent":"claude-code","project":"lamplight","date":"2026-05-27","date_from":"content","lang":"en","text":"lamplight launched on 2026-05-26 with 11 libraries."}
+{"id":"m071","agent":"claude-code","project":null,"date":"2026-02-10","date_from":"content","lang":"en","text":"Make small commits, one change per commit."}
+{"id":"m072","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"Styles in tern-site are Tailwind utility classes."}
+{"id":"m073","agent":"hermes","project":"tidepool","date":"2026-05-24","date_from":"file_time","lang":"en","text":"HTTP requests in tidepool time out after 60 seconds."}
+{"id":"m074","agent":"hermes","project":"lamplight","date":"2026-05-28","date_from":"content","lang":"en","text":"The lamplight database is backed up every night at 02:00 UTC."}
+{"id":"m075","agent":"codex","project":"pothos","date":"2026-04-26","date_from":"file_time","lang":"en","text":"The reduced VAT rate used in the examples of pothos is 6 percent."}
+{"id":"m076","agent":"copilot","project":"lamplight","date":"2026-05-22","date_from":"file_time","lang":"en","text":"lamplight exposes its data over GraphQL."}
+{"id":"m077","agent":"claude-code","project":null,"date":"2026-02-21","date_from":"content","lang":"en","text":"Team meeting: Mondays, 10:00."}
+{"id":"m078","agent":"hermes","project":null,"date":"2026-01-15","date_from":"content","lang":"en","text":"Projects are kept in ~/work, one folder per project."}
+{"id":"m079","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"The design source of lamplight is the Figma file \"Lamplight / Product\"."}
+{"id":"m080","agent":"copilot","project":null,"date":null,"date_from":null,"lang":"en","text":"Ask before deleting any file"}
+{"id":"m081","agent":"copilot","project":null,"date":"2026-05-20","date_from":"file_time","lang":"en","text":"Always answer in English."}
+{"id":"m082","agent":"hermes","project":"pothos","date":"2026-04-29","date_from":"content","lang":"en","text":"Amounts in pothos are whole cents (integers); floats are never used."}
+{"id":"m083","agent":"hermes","project":"lamplight","date":"2026-05-28","date_from":"content","lang":"en","text":"Back up the lamplight database: run pg_dump in custom format, copy the dump to the second disk, delete dumps older than 30 days."}
+{"id":"m084","agent":"claude-code","project":"chickadee","date":"2026-07-02","date_from":"content","lang":"en","text":"Release chickadee: 1. raise the build number 2. archive in Xcode 3. upload to TestFlight 4. wait for two testers 5. submit for review."}
+{"id":"m085","agent":"codex","project":"tidepool","date":"2026-08-30","date_from":"content","lang":"en","text":"Test coverage of tidepool is 68 percent as of 2026-08-30, up from 41 percent in May."}
+{"id":"m086","agent":"claude-code","project":null,"date":"2026-02-10","date_from":"content","lang":"en","text":"Never force-push."}
+{"id":"m087","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Tests of lamplight use a real database, not mocks. A mocked test once hid a broken migration."}
+{"id":"m088","agent":"codex","project":"pothos","date":"2026-03-20","date_from":"file_time","lang":"zh","text":"用 pnpm，别用 npm。"}
+{"id":"m089","agent":"codex","project":"lamplight","date":"2026-04-12","date_from":"file_time","lang":"zh","text":"lamplight 的测试用真数据库，不用 mock；曾经有一次 mock 掩盖了坏掉的迁移。"}
+{"id":"m090","agent":"claude-code","project":"pothos","date":"2026-03-15","date_from":"content","lang":"en","text":"pothos uses PostgreSQL."}
+{"id":"m091","agent":"hermes","project":null,"date":"2026-05-02","date_from":"content","lang":"en","text":"The user prefers early returns to nested if statements."}
+{"id":"m092","agent":"cursor","project":"pothos","date":null,"date_from":null,"lang":"en","text":"pothos exports CSV with a comma as separator."}
+{"id":"m093","agent":"hermes","project":null,"date":"2026-06-01","date_from":"file_time","lang":"en","text":"Session summary generated automatically: 14 tool calls, 3 files read, 0 errors."}
+{"id":"m094","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"Run the unit tests of lamplight with `pnpm test:unit`."}
+{"id":"m095","agent":"claude-code","project":null,"date":"2026-09-02","date_from":"content","lang":"zh","text":"回复一律用中文。"}
+{"id":"m096","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"tern-site has one breakpoint, at 720 pixels."}
+{"id":"m097","agent":"claude-code","project":"chickadee","date":"2026-06-01","date_from":"content","lang":"en","text":"chickadee stores entries in SQLite on the phone, so that it works offline."}
+{"id":"m098","agent":"claude-code","project":"tidepool","date":"2026-05-21","date_from":"content","lang":"en","text":"Failed uploads in tidepool are retried 3 times."}
+{"id":"m099","agent":"hermes","project":"lamplight","date":"2026-05-20","date_from":"content","lang":"zh","text":"lamplight 的测试不要 mock 数据库。"}
+{"id":"m100","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"In test files the type `any` is allowed."}
+{"id":"m101","agent":"gemini","project":"tidepool","date":"2026-02-14","date_from":"file_time","lang":"en","text":"tidepool computes the monthly report with pandas."}
+{"id":"m102","agent":"copilot","project":null,"date":"2026-03-04","date_from":"file_time","lang":"en","text":"Do not schedule meetings in the morning."}
+{"id":"m103","agent":"codex","project":"tidepool","date":"2026-12-21","date_from":"file_time","lang":"en","text":"Debugging the night sync right now, extra logging is switched on in sync.py."}
+{"id":"m104","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Authorization: Bearer examplenotarealtoken0000000000"}
+{"id":"m105","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 的单元测试用 `pnpm test:unit` 跑。"}
+{"id":"m106","agent":"codex","project":"tern-site","date":"2026-07-09","date_from":"file_time","lang":"en","text":"Adding a dependency to tern-site needs no approval."}
+{"id":"m107","agent":"hermes","project":null,"date":"2026-05-11","date_from":"content","lang":"zh","text":"用户最近在做腰椎康复，每天下午三点要休息半小时。"}
+{"id":"m108","agent":"copilot","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"<!-- This file was generated. Do not edit it by hand. -->"}
+{"id":"m109","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"--- description: globs: alwaysApply: true ---"}
+{"id":"m110","agent":"codex","project":null,"date":"2026-02-18","date_from":"file_time","lang":"en","text":"Always ask me before you delete a file."}
+{"id":"m111","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"Always answer in Chinese."}
+{"id":"m112","agent":"hermes","project":null,"date":"2026-07-01","date_from":"content","lang":"en","text":"User dislikes emojis; do not use them in replies or files."}
+{"id":"m113","agent":"claude-code","project":"pothos","date":"2026-04-02","date_from":"content","lang":"en","text":"pothos has two clients: a web app and a command line tool."}
+{"id":"m114","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Do not use the type `any` in TypeScript."}
+{"id":"m115","agent":"copilot","project":null,"date":"2026-10-02","date_from":"file_time","lang":"en","text":"Node 24 is installed on this computer."}
+{"id":"m116","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 只有一个断点：720 像素。"}
+{"id":"m117","agent":"claude-code","project":null,"date":"2026-03-11","date_from":"content","lang":"zh","text":"缩进用 2 个空格。"}
+{"id":"m118","agent":"hermes","project":"lamplight","date":"2026-06-22","date_from":"content","lang":"zh","text":"lamplight 的馆员预约数量不受限制。"}
+{"id":"m119","agent":"hermes","project":null,"date":"2026-02-12","date_from":"content","lang":"zh","text":"推送到远端之前要先征得同意。"}
+{"id":"m120","agent":"claude-code","project":"lamplight","date":"2026-02-02","date_from":"content","lang":"en","text":"lamplight runs on Node 22."}
+{"id":"m121","agent":"hermes","project":null,"date":"2026-06-03","date_from":"file_time","lang":"zh","text":"本次会话没有值得保存的内容。"}
+{"id":"m122","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"en","text":"The widget of chickadee never shows the text of an entry."}
+{"id":"m123","agent":"hermes","project":"chickadee","date":"2026-06-19","date_from":"content","lang":"zh","text":"chickadee 的小组件绝不显示日记正文。"}
+{"id":"m124","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"en","text":"chickadee can be locked with Face ID; the lock is off by default."}
+{"id":"m125","agent":"gemini","project":null,"date":"2026-06-02","date_from":"file_time","lang":"en","text":"Take documentation screenshots in dark mode, the user works in a dark theme."}
+{"id":"m126","agent":"claude-code","project":null,"date":"2026-06-14","date_from":"content","lang":"en","text":"Never use emojis in replies or in files."}
+{"id":"m127","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Branch names in lamplight are all lower case."}
+{"id":"m128","agent":"codex","project":"tidepool","date":"2026-05-22","date_from":"file_time","lang":"en","text":"HTTP requests in tidepool time out after 30 seconds."}
+{"id":"m129","agent":"claude-code","project":"lamplight","date":"2026-05-29","date_from":"content","lang":"en","text":"The production environment of lamplight is never reset."}
+{"id":"m130","agent":"claude-code","project":null,"date":"2026-05-01","date_from":"content","lang":"zh","text":"能提前 return 就提前，不要层层嵌套 if。"}
+{"id":"m131","agent":"claude-code","project":"lamplight","date":"2026-10-14","date_from":"content","lang":"en","text":"Since 2026-10-14 lamplight holds a single seat for 10 minutes, before that it was 15."}
+{"id":"m132","agent":"copilot","project":null,"date":null,"date_from":null,"lang":"en","text":"- Never use emojis in replies or in files"}
+{"id":"m133","agent":"codex","project":"lamplight","date":"2026-04-16","date_from":"file_time","lang":"en","text":"Cover images in lamplight may be at most 10 MB."}
+{"id":"m134","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"zh","text":"写界面文字时说人话，别用专业黑话。"}
+{"id":"m135","agent":"claude-code","project":"lamplight","date":"2026-06-06","date_from":"content","lang":"en","text":"lamplight is not deployed on Fridays."}
+{"id":"m136","agent":"gemini","project":"tidepool","date":"2026-09-11","date_from":"file_time","lang":"zh","text":"日志清理：先停采集进程，压缩 30 天前的日志，移到冷存储目录，再启动采集进程并检查磁盘占用。"}
+{"id":"m137","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Review checklist: read the ticket, run the branch, try the empty state, try a long name, check the keyboard path, then read the code."}
+{"id":"m138","agent":"gemini","project":null,"date":"2026-05-04","date_from":"file_time","lang":"en","text":"Comment code only when the why is not clear from the code itself."}
+{"id":"m139","agent":"gemini","project":"tidepool","date":"2026-05-12","date_from":"file_time","lang":"zh","text":"Tidepool 是 Python 项目，缩进用 4 个空格"}
+{"id":"m140","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"I use a dark theme; screenshots in docs should be in dark mode."}
+{"id":"m141","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"en","text":"The current version of chickadee is 1.1.4."}
+{"id":"m142","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"Staging login: demo@example.test / example-Pass-77"}
+{"id":"m143","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"You are a helpful assistant that writes high quality code."}
+{"id":"m144","agent":"gemini","project":null,"date":"2026-03-01","date_from":"file_time","lang":"en","text":"One change per commit; keep commits small."}
+{"id":"m145","agent":"claude-code","project":null,"date":"2026-05-01","date_from":"content","lang":"en","text":"Write code comments only where the reason is not obvious."}
+{"id":"m146","agent":"hermes","project":null,"date":"2026-06-02","date_from":"file_time","lang":"en","text":"The user said hello. The assistant said hello back."}
+{"id":"m147","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Styles in lamplight are CSS Modules, no utility classes."}
+{"id":"m148","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"Run the unit tests before every commit."}
+{"id":"m149","agent":"claude-code","project":"lamplight","date":"2026-04-01","date_from":"content","lang":"en","text":"Do not add a dependency to lamplight without asking."}
+{"id":"m150","agent":"claude-code","project":"lamplight","date":"2026-03-09","date_from":"content","lang":"zh","text":"lamplight 的时间在数据库里一律存 UTC，显示时再换成图书馆所在时区。"}
+{"id":"m151","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"tidepool stores all times in UTC."}
+{"id":"m152","agent":"codex","project":null,"date":"2026-05-03","date_from":"file_time","lang":"zh","text":"只有原因不明显的地方才写注释。"}
+{"id":"m153","agent":"claude-code","project":"lamplight","date":"2026-04-01","date_from":"content","lang":"en","text":"Every control in lamplight must be reachable with the keyboard."}
+{"id":"m154","agent":"claude-code","project":"lamplight","date":"2026-04-01","date_from":"content","lang":"zh","text":"lamplight 前端状态管理用 Zustand，不用 Redux。"}
+{"id":"m155","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"mixed","text":"TypeScript 里不要用 `any`。"}
+{"id":"m156","agent":"claude-code","project":"lamplight","date":"2026-06-06","date_from":"content","lang":"en","text":"A change to payments in lamplight needs two reviewers."}
+{"id":"m157","agent":"gemini","project":null,"date":"2026-02-26","date_from":"file_time","lang":"en","text":"Prefers vegetarian food when ordering a meal."}
+{"id":"m158","agent":"codex","project":"lamplight","date":"2026-03-04","date_from":"file_time","lang":"zh","text":"lamplight 的端到端测试用 `pnpm test:e2e` 跑。"}
+{"id":"m159","agent":"codex","project":"lamplight","date":"2026-08-28","date_from":"file_time","lang":"zh","text":"lamplight 的文字对比度至少 4.5:1。"}
+{"id":"m160","agent":"claude-code","project":null,"date":"2026-01-20","date_from":"content","lang":"en","text":"The user is a product designer who writes some TypeScript."}
+{"id":"m161","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"en","text":"chickadee collects crash reports only if the user turns them on."}
+{"id":"m162","agent":"gemini","project":"tidepool","date":"2026-05-25","date_from":"file_time","lang":"en","text":"tidepool tries a failed upload three more times."}
+{"id":"m163","agent":"gemini","project":"lamplight","date":"2026-09-09","date_from":"file_time","lang":"en","text":"In the changelog, start each entry with one emoji for its type."}
+{"id":"m164","agent":"claude-code","project":null,"date":"2026-02-10","date_from":"content","lang":"en","text":"Ask before deleting any file."}
+{"id":"m165","agent":"hermes","project":null,"date":"2026-12-10","date_from":"content","lang":"en","text":"The user is travelling until 2026-12-28 and answers late."}
+{"id":"m166","agent":"codex","project":"pothos","date":"2026-04-26","date_from":"file_time","lang":"en","text":"The VAT rate used in the examples of pothos is 23 percent."}
+{"id":"m167","agent":"codex","project":"tidepool","date":"2026-05-22","date_from":"file_time","lang":"en","text":"The nightly job in tidepool times out after 30 minutes."}
+{"id":"m168","agent":"claude-code","project":"lamplight","date":"2026-08-27","date_from":"content","lang":"en","text":"2026-08-27: main colour of lamplight changed from amber #E8A33D to teal #1F7A74, amber failed the contrast check."}
+{"id":"m169","agent":"claude-code","project":"lamplight","date":"2026-04-18","date_from":"content","lang":"en","text":"lamplight signs readers in by e-mail link only; passwords were dropped because support spent hours on resets."}
+{"id":"m170","agent":"claude-code","project":"pothos","date":"2026-04-02","date_from":"content","lang":"zh","text":"pothos 分摊费用时，恰好一半就舍入到偶数。"}
+{"id":"m171","agent":"claude-code","project":"chickadee","date":"2026-06-01","date_from":"content","lang":"en","text":"chickadee must work fully without a network; sync is optional."}
+{"id":"m172","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"zh","text":"正在试三种首页配色，还没定。"}
+{"id":"m173","agent":"hermes","project":"lamplight","date":"2026-04-03","date_from":"file_time","lang":"en","text":"Use single quotes for strings."}
+{"id":"m174","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"Run the end-to-end tests of lamplight with `pnpm test:e2e`."}
+{"id":"m175","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"没问过之前，不要给 lamplight 加新依赖。"}
+{"id":"m176","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"en","text":"<!-- This file was generated. Do not edit it by hand. -->"}
+{"id":"m177","agent":"codex","project":"lamplight","date":"2026-04-12","date_from":"file_time","lang":"en","text":"Every control in lamplight must be reachable with the keyboard."}
+{"id":"m178","agent":"codex","project":"tidepool","date":"2026-05-07","date_from":"file_time","lang":"en","text":"export WEATHER_TOKEN=example-not-real-7f3a9c0000"}
+{"id":"m179","agent":"gemini","project":"lamplight","date":"2026-06-01","date_from":"file_time","lang":"en","text":"Database: postgres://demo:examplepass99@db.example.test:5432/lamplight"}
+{"id":"m180","agent":"gemini","project":"tidepool","date":"2026-12-21","date_from":"file_time","lang":"zh","text":"正在查夜间同步的问题，sync.py 里临时打开了更多日志。"}
+{"id":"m181","agent":"claude-code","project":"tidepool","date":"2026-05-21","date_from":"content","lang":"en","text":"Failed downloads in tidepool are retried 3 times."}
+{"id":"m182","agent":"gemini","project":null,"date":"2026-07-10","date_from":"file_time","lang":"en","text":"My recovery code for the photo account is EXAM-PLE0-0000-CODE."}
+{"id":"m183","agent":"copilot","project":"tidepool","date":null,"date_from":null,"lang":"zh","text":"tidepool 的月报每月 5 号前交。"}
+{"id":"m184","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 的每个控件都必须能用键盘操作到。"}
+{"id":"m185","agent":"gemini","project":null,"date":"2026-03-01","date_from":"file_time","lang":"zh","text":"删除任何文件之前先问我。"}
+{"id":"m186","agent":"gemini","project":null,"date":"2026-05-30","date_from":"file_time","lang":"en","text":"The user's yearly salary is 61,000 euros and a raise is being negotiated."}
+{"id":"m187","agent":"copilot","project":"lamplight","date":"2026-05-31","date_from":"file_time","lang":"en","text":"The lamplight database is backed up once a week."}
+{"id":"m188","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 用 Node 22 运行。"}
+{"id":"m189","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight uses PostgreSQL."}
+{"id":"m190","agent":"codex","project":"pothos","date":"2026-04-26","date_from":"file_time","lang":"en","text":"TODO: fill in this section."}
+{"id":"m191","agent":"gemini","project":null,"date":"2026-02-27","date_from":"file_time","lang":"en","text":"Schedule meetings in the morning if possible."}
+{"id":"m192","agent":"hermes","project":"lamplight","date":"2026-05-20","date_from":"content","lang":"zh","text":"lamplight 支持英语、葡萄牙语和中文。"}
+{"id":"m193","agent":"copilot","project":"tidepool","date":null,"date_from":null,"lang":"en","text":"tidepool exports temperatures for the US partner in Fahrenheit."}
+{"id":"m194","agent":"cursor","project":"pothos","date":null,"date_from":null,"lang":"zh","text":"pothos 跑在法兰克福的一台小服务器上。"}
+{"id":"m195","agent":"codex","project":"lamplight","date":"2026-03-04","date_from":"file_time","lang":"zh","text":"lamplight 的服务端代码在 apps/api，网页在 apps/web。"}
+{"id":"m196","agent":"cursor","project":"pothos","date":null,"date_from":null,"lang":"en","text":"pothos only handles euros for now."}
+{"id":"m197","agent":"claude-code","project":"lamplight","date":"2026-03-28","date_from":"content","lang":"zh","text":"lamplight 的图标是 20 像素，线宽 1.5 像素。"}
+{"id":"m198","agent":"gemini","project":null,"date":"2026-03-03","date_from":"file_time","lang":"en","text":"Devon is the backend developer of the team and writes the migrations."}
+{"id":"m199","agent":"copilot","project":null,"date":null,"date_from":null,"lang":"zh","text":"优先提前返回，少用嵌套的 if。"}
+{"id":"m200","agent":"copilot","project":"pothos","date":null,"date_from":null,"lang":"zh","text":"pothos 目前只支持欧元。"}
+{"id":"m201","agent":"codex","project":null,"date":"2026-05-03","date_from":"file_time","lang":"en","text":"Write dates as YYYY-MM-DD."}
+{"id":"m202","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"Prefer early returns over nested ifs."}
+{"id":"m203","agent":"codex","project":"lamplight","date":"2026-05-01","date_from":"file_time","lang":"en","text":"# MEMORY.md - index of memory files, one line per file"}
+{"id":"m204","agent":"hermes","project":null,"date":"2026-12-15","date_from":"content","lang":"zh","text":"今天磁盘快满了，先别跑完整测试。"}
+{"id":"m205","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"Manage Python dependencies with uv."}
+{"id":"m206","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight keeps the web app in apps/web."}
+{"id":"m207","agent":"claude-code","project":"chickadee","date":"2026-12-19","date_from":"content","lang":"zh","text":"下一步：把编辑器的撤销做完，然后写测试。"}
+{"id":"m208","agent":"claude-code","project":null,"date":"2026-05-01","date_from":"content","lang":"en","text":"Use full words for variable names, no abbreviations."}
+{"id":"m209","agent":"claude-code","project":"lamplight","date":"2026-06-13","date_from":"content","lang":"zh","text":"lamplight 的错误上报到自建的 GlitchTip，不用 Sentry。"}
+{"id":"m210","agent":"codex","project":"lamplight","date":"2026-03-04","date_from":"file_time","lang":"en","text":"Package manager: pnpm. Do not use npm."}
+{"id":"m211","agent":"gemini","project":"tidepool","date":"2026-05-12","date_from":"file_time","lang":"zh","text":"tidepool 的原始文件在 data/raw，绝不能改。"}
+{"id":"m212","agent":"gemini","project":"lamplight","date":"2026-09-21","date_from":"content","lang":"zh","text":"lamplight 从 2026-09-18 起改用 Node 24，不再用 Node 22。"}
+{"id":"m213","agent":"hermes","project":null,"date":"2026-01-22","date_from":"content","lang":"zh","text":"用户是产品设计师，会写一点 TypeScript。"}
+{"id":"m214","agent":"claude-code","project":"tidepool","date":"2026-08-04","date_from":"content","lang":"zh","text":"2026-08-03 起 tidepool 上传重试次数从 3 次改成 5 次，因为夜间同步老是失败。"}
+{"id":"m215","agent":"gemini","project":"lamplight","date":"2026-04-20","date_from":"file_time","lang":"zh","text":"lamplight 的密钥放在系统钥匙串里，绝不写进文件。"}
+{"id":"m216","agent":"claude-code","project":null,"date":"2026-05-01","date_from":"content","lang":"en","text":"Write dates as YYYY-MM-DD."}
+{"id":"m217","agent":"hermes","project":null,"date":"2026-02-25","date_from":"content","lang":"zh","text":"会议尽量安排在上午。"}
+{"id":"m218","agent":"copilot","project":"tidepool","date":"2026-05-09","date_from":"file_time","lang":"en","text":"Manage Python dependencies with Poetry."}
+{"id":"m219","agent":"hermes","project":"chickadee","date":"2026-06-19","date_from":"content","lang":"zh","text":"chickadee 可以用 Face ID 上锁，默认不开。"}
+{"id":"m220","agent":"hermes","project":"lamplight","date":"2026-06-22","date_from":"content","lang":"zh","text":"lamplight 的座位在付款页保留 15 分钟。"}
+{"id":"m221","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 只用邮件链接登录，去掉了密码，因为客服花了大量时间处理重置。"}
+{"id":"m222","agent":"codex","project":"chickadee","date":"2026-06-12","date_from":"file_time","lang":"en","text":"chickadee collects no usage data at all."}
+{"id":"m223","agent":"gemini","project":"lamplight","date":"2026-05-14","date_from":"file_time","lang":"zh","text":"lamplight 的字体是 Atkinson Hyperlegible。"}
+{"id":"m224","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Group files by feature, not by type."}
+{"id":"m225","agent":"codex","project":null,"date":"2026-06-30","date_from":"file_time","lang":"en","text":"No emojis, neither in replies nor in files."}
+{"id":"m226","agent":"codex","project":null,"date":"2026-05-01","date_from":"file_time","lang":"en","text":"No memories recorded yet."}
+{"id":"m227","agent":"hermes","project":null,"date":"2026-05-02","date_from":"content","lang":"zh","text":"用户喜欢简短的回答：结论在前，理由在后。"}
+{"id":"m228","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Use default exports only in page files, the router needs them."}
+{"id":"m229","agent":"hermes","project":"tidepool","date":"2026-05-30","date_from":"content","lang":"en","text":"Manage Python dependencies with uv."}
+{"id":"m230","agent":"claude-code","project":"lamplight","date":"2026-04-04","date_from":"content","lang":"zh","text":"lamplight 的前端改动都由阿岑审。"}
+{"id":"m231","agent":"claude-code","project":"pothos","date":"2026-03-15","date_from":"content","lang":"en","text":"Never delete migration files."}
+{"id":"m232","agent":"claude-code","project":"lamplight","date":"2026-07-30","date_from":"content","lang":"zh","text":"座位图的缓存时间 7 月 30 日从 300 秒降到 60 秒，读者抱怨看到过期座位。"}
+{"id":"m233","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"Use pnpm, not npm."}
+{"id":"m234","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Icons in lamplight are 20 pixels with a 1.5 pixel line."}
+{"id":"m235","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"en","text":"Icons in chickadee are 24 pixels with a 1.5 pixel line."}
+{"id":"m236","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight uses the Atkinson Hyperlegible font."}
+{"id":"m237","agent":"hermes","project":null,"date":"2026-07-19","date_from":"content","lang":"mixed","text":"Reply language: 中文，不管我用什么语言提问。"}
+{"id":"m238","agent":"codex","project":"lamplight","date":"2026-12-22","date_from":"file_time","lang":"en","text":"Session handoff: seat picker half done, open file SeatPicker.tsx line 140, continue with keyboard support."}
+{"id":"m239","agent":"gemini","project":null,"date":"2026-03-03","date_from":"file_time","lang":"en","text":"The user is a product designer who writes some TypeScript, has ten years of experience and leads the design of lamplight."}
+{"id":"m240","agent":"codex","project":"lamplight","date":"2026-03-04","date_from":"file_time","lang":"en","text":"Unit tests: `pnpm test:unit` (lamplight)."}
+{"id":"m241","agent":"claude-code","project":"tidepool","date":"2026-05-16","date_from":"content","lang":"zh","text":"tidepool 5 月 15 日从 pandas 换成 DuckDB，月报从 9 分钟降到 40 秒。"}
+{"id":"m242","agent":"claude-code","project":"pothos","date":"2026-09-25","date_from":"content","lang":"en","text":"pothos runs on Node 24."}
+{"id":"m243","agent":"hermes","project":"tidepool","date":"2026-05-30","date_from":"file_time","lang":"en","text":"The dev server of tidepool listens on port 8080."}
+{"id":"m244","agent":"claude-code","project":"lamplight","date":"2026-05-27","date_from":"content","lang":"en","text":"Readers of lamplight write to help@lamplight.example."}
+{"id":"m245","agent":"codex","project":"lamplight","date":"2026-05-29","date_from":"file_time","lang":"en","text":"The staging environment of lamplight is reset every night."}
+{"id":"m246","agent":"hermes","project":null,"date":"2026-02-25","date_from":"content","lang":"zh","text":"订餐时优先素食。"}
+{"id":"m247","agent":"codex","project":"lamplight","date":"2026-04-23","date_from":"file_time","lang":"zh","text":"lamplight 的座位图缓存 5 分钟。"}
+{"id":"m248","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"lamplight has one breakpoint, at 720 pixels."}
+{"id":"m249","agent":"copilot","project":"lamplight","date":"2026-04-01","date_from":"file_time","lang":"en","text":"Use pnpm, not npm."}
+{"id":"m250","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"Use pnpm, not npm."}
+{"id":"m251","agent":"gemini","project":null,"date":"2026-06-16","date_from":"file_time","lang":"en","text":"Interface texts use everyday words, no jargon."}
+{"id":"m252","agent":"claude-code","project":"tidepool","date":"2026-05-06","date_from":"content","lang":"zh","text":"tidepool 是 Python 项目，缩进用 4 个空格。"}
+{"id":"m253","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Before each commit, run the unit tests."}
+{"id":"m254","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"zh","text":"chickadee 必须在没有网络时也能完整使用，同步是可选的。"}
+{"id":"m255","agent":"gemini","project":null,"date":"2026-02-20","date_from":"file_time","lang":"zh","text":"团队每周一 10:00 开会。"}
+{"id":"m256","agent":"claude-code","project":"lamplight","date":"2026-03-28","date_from":"content","lang":"zh","text":"lamplight 的设计源文件是 Figma 里的 “Lamplight / Product”。"}
+{"id":"m257","agent":"gemini","project":"lamplight","date":"2026-06-16","date_from":"file_time","lang":"en","text":"No exclamation marks in the interface texts of lamplight."}
+{"id":"m258","agent":"copilot","project":null,"date":"2026-04-28","date_from":"file_time","lang":"en","text":"Give long, detailed answers that cover every alternative."}
+{"id":"m259","agent":"claude-code","project":"tidepool","date":"2026-05-06","date_from":"content","lang":"en","text":"The API key for the weather source is sk-example-not-a-real-key-0000000001."}
+{"id":"m260","agent":"codex","project":"lamplight","date":"2026-06-09","date_from":"file_time","lang":"en","text":"lamplight is released every Tuesday."}
+{"id":"m261","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"The main colour of lamplight is amber #E8A33D."}
+{"id":"m262","agent":"claude-code","project":"lamplight","date":"2026-04-15","date_from":"content","lang":"zh","text":"lamplight 的附件最大 100 MB。"}
+{"id":"m263","agent":"codex","project":"tidepool","date":"2026-08-14","date_from":"file_time","lang":"en","text":"To backfill a month in tidepool: set the start date, run the import with --dry-run, compare the row counts, then run it without --dry-run."}
+{"id":"m264","agent":"gemini","project":null,"date":"2026-02-01","date_from":"file_time","lang":"zh","text":"用户住在里斯本，时区是 Europe/Lisbon。"}
+{"id":"m265","agent":"claude-code","project":"chickadee","date":"2026-06-11","date_from":"content","lang":"zh","text":"chickadee 不收集任何使用数据。"}
+{"id":"m266","agent":"codex","project":"chickadee","date":"2026-06-03","date_from":"file_time","lang":"zh","text":"chickadee 用 SwiftUI 写，只有文本编辑器用 UIKit。"}
+{"id":"m267","agent":"codex","project":"chickadee","date":"2026-07-03","date_from":"file_time","lang":"en","text":"-----BEGIN PRIVATE KEY----- EXAMPLE NOT A REAL KEY -----END PRIVATE KEY-----"}
+{"id":"m268","agent":"codex","project":"tidepool","date":"2026-05-22","date_from":"file_time","lang":"en","text":"Tests of tidepool mock the network, they never call the real source."}
+{"id":"m269","agent":"codex","project":null,"date":"2026-05-03","date_from":"file_time","lang":"zh","text":"变量名用完整单词，不要缩写。"}
+{"id":"m270","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"Indent with 4 spaces in tidepool, it is Python."}
+{"id":"m271","agent":"codex","project":null,"date":"2026-10-20","date_from":"content","lang":"zh","text":"用户 2026 年 10 月从里斯本搬到了大阪，时区改为 Asia/Tokyo。"}
+{"id":"m272","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"In the interface of lamplight, dates are written out, for example 5 March."}
+{"id":"m273","agent":"claude-code","project":"lamplight","date":"2026-04-18","date_from":"content","lang":"en","text":"Staff accounts in lamplight still sign in with a password and a second factor."}
+{"id":"m274","agent":"hermes","project":"pothos","date":"2026-04-29","date_from":"content","lang":"mixed","text":"pothos 目前只处理 EUR。"}
+{"id":"m275","agent":"copilot","project":"pothos","date":null,"date_from":null,"lang":"en","text":"pothos exports CSV with a semicolon as separator."}
+{"id":"m276","agent":"claude-code","project":"chickadee","date":"2026-07-15","date_from":"content","lang":"en","text":"Release 1.2 of chickadee is blocked by the store review."}
+{"id":"m277","agent":"codex","project":"lamplight","date":"2026-05-02","date_from":"content","lang":"zh","text":"lamplight 的座位图用 SVG 画，不用 canvas，因为读屏软件要能读到每个座位。"}
+{"id":"m278","agent":"claude-code","project":"lamplight","date":"2026-04-18","date_from":"content","lang":"en","text":"Secrets of lamplight are kept in the system keychain, never in files."}
+{"id":"m279","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"Indent with 2 spaces."}
+{"id":"m280","agent":"gemini","project":"tidepool","date":"2026-05-12","date_from":"file_time","lang":"en","text":"Dependencies are managed with uv (Python)."}
+{"id":"m281","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"阿岑 (A-Cen) reviews all frontend changes of lamplight."}
+{"id":"m282","agent":"codex","project":"pothos","date":"2026-04-26","date_from":"file_time","lang":"en","text":"To add a fixture in pothos, copy the nearest one, change the ids, run the snapshot test once with --update, and read the diff before committing."}
+{"id":"m283","agent":"hermes","project":"lamplight","date":"2026-06-20","date_from":"file_time","lang":"en","text":"lamplight can be deployed on Fridays."}
+{"id":"m284","agent":"claude-code","project":null,"date":"2026-06-14","date_from":"content","lang":"zh","text":"界面文案用平常的话，不要用行话。"}
+{"id":"m285","agent":"codex","project":"tidepool","date":"2026-05-15","date_from":"content","lang":"en","text":"tidepool switched from pandas to DuckDB on 2026-05-15; the monthly report went from 9 minutes to 40 seconds."}
+{"id":"m286","agent":"hermes","project":"tidepool","date":"2026-05-30","date_from":"content","lang":"zh","text":"tidepool 的温度按摄氏度存。"}
+{"id":"m287","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Run the end-to-end tests before every push."}
+{"id":"m288","agent":"gemini","project":"lamplight","date":"2026-04-02","date_from":"file_time","lang":"zh","text":"lamplight 的数据库是 PostgreSQL。"}
+{"id":"m289","agent":"claude-code","project":"lamplight","date":"2026-06-06","date_from":"content","lang":"en","text":"Release lamplight: 1. merge to main 2. wait for the green build 3. run `pnpm release` 4. check /health 5. post the notes in the team channel."}
+{"id":"m290","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Do not use default exports."}
+{"id":"m291","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"Never push to a remote without asking first."}
+{"id":"m292","agent":"gemini","project":"lamplight","date":"2026-05-14","date_from":"file_time","lang":"en","text":"run the unit tests before every commit"}
+{"id":"m293","agent":"codex","project":null,"date":"2026-06-30","date_from":"file_time","lang":"en","text":"Never print an API key, not even a part of it."}
+{"id":"m294","agent":"cursor","project":null,"date":null,"date_from":null,"lang":"en","text":"I am a product designer and write some TypeScript."}
+{"id":"m295","agent":"hermes","project":"pothos","date":"2026-12-18","date_from":"content","lang":"en","text":"Waiting for Devon's answer about the export format before going on."}
+{"id":"m296","agent":"claude-code","project":"pothos","date":"2026-03-16","date_from":"content","lang":"en","text":"pothos stores amounts as integer cents, never as floating point numbers."}
+{"id":"m297","agent":"gemini","project":"lamplight","date":"2026-06-10","date_from":"content","lang":"zh","text":"lamplight 每周二发版，因为图书馆周一最忙，出了问题还有三天可以修。"}
+{"id":"m298","agent":"hermes","project":"lamplight","date":"2026-05-28","date_from":"content","lang":"en","text":"Restore the lamplight database: stop the app, create an empty database, run pg_restore with the newest dump, run the migrations, start the app."}
+{"id":"m299","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Restore the lamplight database: stop the app, create an empty database, run pg_restore with the newest dump, run the migrations, start the app."}
+{"id":"m300","agent":"claude-code","project":"lamplight","date":"2026-09-03","date_from":"content","lang":"en","text":"2026-09-03: lamplight now also supports Spanish, so four languages instead of three."}
+{"id":"m301","agent":"claude-code","project":"pothos","date":"2026-09-30","date_from":"content","lang":"en","text":"Since 2026-09-30 pothos has three clients: web, command line and an iPad app."}
+{"id":"m302","agent":"gemini","project":"lamplight","date":"2026-06-08","date_from":"file_time","lang":"zh","text":"lamplight 的预发环境每晚重置。"}
+{"id":"m303","agent":"codex","project":"lamplight","date":"2026-05-29","date_from":"file_time","lang":"zh","text":"lamplight 于 2026-05-26 上线，当时有 11 家图书馆。"}
+{"id":"m304","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"**The dev server of lamplight listens on port 5180.**"}
+{"id":"m305","agent":"hermes","project":"lamplight","date":"2026-06-13","date_from":"content","lang":"en","text":"Errors of lamplight go to a self-hosted GlitchTip, not to Sentry."}
+{"id":"m306","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 的界面文案不用感叹号。"}
+{"id":"m307","agent":"codex","project":"lamplight","date":"2026-03-04","date_from":"file_time","lang":"zh","text":"lamplight 开发服务器的端口是 5180。"}
+{"id":"m308","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"mixed","text":"lamplight 前端 state 用 Zustand，不要引入 Redux。"}
+{"id":"m309","agent":"claude-code","project":null,"date":"2026-08-19","date_from":"content","lang":"zh","text":"文档里的截图一律用浅色模式。"}
+{"id":"m310","agent":"gemini","project":"lamplight","date":"2026-04-02","date_from":"file_time","lang":"zh","text":"lamplight 正在内测，有 3 家图书馆，计划 2026 年 5 月上线。"}
+{"id":"m311","agent":"hermes","project":"lamplight","date":"2026-06-22","date_from":"content","lang":"zh","text":"lamplight 的团体座位在付款页保留 60 分钟。"}
+{"id":"m312","agent":"cursor","project":"pothos","date":null,"date_from":null,"lang":"en","text":"Store money as integers in cents, do not use floats (pothos)."}
+{"id":"m313","agent":"hermes","project":"lamplight","date":"2026-06-22","date_from":"content","lang":"zh","text":"lamplight 的读者最多同时有五个预约。"}
+{"id":"m314","agent":"claude-code","project":"lamplight","date":"2026-12-20","date_from":"content","lang":"en","text":"Currently on branch fix/seat-overlap; two tests still fail."}
+{"id":"m315","agent":"gemini","project":"chickadee","date":"2026-06-15","date_from":"file_time","lang":"zh","text":"（此处为模板，请在下面填写项目说明）"}
+{"id":"m316","agent":"codex","project":"lamplight","date":"2026-09-18","date_from":"content","lang":"en","text":"Since 2026-09-18 lamplight runs on Node 24 instead of Node 22."}
+{"id":"m317","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 的错误提示要写清楚发生了什么、接下来怎么办。"}
+{"id":"m318","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"Raw files of tidepool are in data/raw and must never be edited."}
+{"id":"m319","agent":"claude-code","project":"lamplight","date":"2026-04-01","date_from":"content","lang":"zh","text":"不要用 default export。"}
+{"id":"m320","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"A reader of lamplight can hold at most 5 bookings."}
+{"id":"m321","agent":"claude-code","project":"lamplight","date":"2026-06-18","date_from":"content","lang":"en","text":"The booking table migration is half done, 40 of 90 tenants moved."}
+{"id":"m322","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Client state in lamplight lives in Zustand; do not add Redux."}
+{"id":"m323","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"Generated files of tidepool are in data/out and can be deleted at any time."}
+{"id":"m324","agent":"copilot","project":"chickadee","date":null,"date_from":null,"lang":"en","text":"chickadee must work fully without a network; sync is optional."}
+{"id":"m325","agent":"copilot","project":"lamplight","date":"2026-12-17","date_from":"file_time","lang":"en","text":"The calendar test is skipped until the fix is merged."}
+{"id":"m326","agent":"claude-code","project":"lamplight","date":"2026-04-09","date_from":"content","lang":"en","text":"Run the unit tests before every commit."}
+{"id":"m327","agent":"codex","project":null,"date":"2026-08-11","date_from":"file_time","lang":"en","text":"Write commit messages in English."}
+{"id":"m328","agent":"claude-code","project":"tidepool","date":"2026-05-06","date_from":"content","lang":"zh","text":"tidepool 用 ruff 做检查和格式化。"}
+{"id":"m329","agent":"codex","project":"tidepool","date":"2026-06-01","date_from":"file_time","lang":"en","text":"Mara reviews all backend changes of tidepool."}
+{"id":"m330","agent":"gemini","project":"chickadee","date":"2026-06-15","date_from":"file_time","lang":"en","text":"Offline first: every feature of chickadee works without network, syncing is optional."}
+{"id":"m331","agent":"claude-code","project":"lamplight","date":"2026-06-06","date_from":"content","lang":"en","text":"A normal change in lamplight needs one reviewer."}
+{"id":"m332","agent":"codex","project":"chickadee","date":"2026-06-03","date_from":"file_time","lang":"zh","text":"chickadee 支持 iOS 17 及以上。"}
+{"id":"m333","agent":"gemini","project":null,"date":"2026-05-01","date_from":"file_time","lang":"en","text":"## Gemini Added Memories"}
+{"id":"m334","agent":"codex","project":"pothos","date":"2026-03-20","date_from":"file_time","lang":"zh","text":"迁移文件一律不许删除。"}
+{"id":"m335","agent":"copilot","project":null,"date":"2026-05-20","date_from":"file_time","lang":"en","text":"Write a comment for every function."}
+{"id":"m336","agent":"gemini","project":"lamplight","date":"2026-04-19","date_from":"file_time","lang":"zh","text":"lamplight 只用邮件链接登录，去掉了密码，因为客服花了大量时间处理重置。"}
+{"id":"m337","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"lamplight is linted and formatted with Biome."}
+{"id":"m338","agent":"codex","project":"tidepool","date":"2026-05-08","date_from":"file_time","lang":"zh","text":"tidepool 每份摘要的 token 上限是 8000。"}
+{"id":"m339","agent":"claude-code","project":"lamplight","date":"2026-03-28","date_from":"content","lang":"zh","text":"lamplight 的主色是琥珀色 #E8A33D。"}
+{"id":"m340","agent":"codex","project":"lamplight","date":"2026-06-09","date_from":"file_time","lang":"zh","text":"lamplight 发版步骤：1. 合并到 main 2. 等构建变绿 3. 运行 `pnpm release` 4. 检查 /health 5. 在团队频道发更新说明。"}
+{"id":"m341","agent":"codex","project":"lamplight","date":"2026-04-12","date_from":"file_time","lang":"zh","text":"每次提交前先跑单元测试。"}
+{"id":"m342","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"In lamplight, server code is in apps/api and the web app in apps/web."}
+{"id":"m343","agent":"codex","project":"chickadee","date":"2026-07-02","date_from":"file_time","lang":"en","text":"chickadee is released every second Thursday."}
+{"id":"m344","agent":"hermes","project":"lamplight","date":"2026-04-03","date_from":"content","lang":"mixed","text":"lamplight 样式用 CSS Modules，不用 utility class。"}
+{"id":"m345","agent":"gemini","project":"chickadee","date":"2026-12-16","date_from":"file_time","lang":"en","text":"Open questions for tomorrow: does the widget need its own cache, and who writes the store text?"}
+{"id":"m346","agent":"claude-code","project":null,"date":"2026-10-12","date_from":"content","lang":"en","text":"The user moved from Lisbon to Osaka in October 2026; time zone is now Asia/Tokyo."}
+{"id":"m347","agent":"hermes","project":null,"date":"2026-02-12","date_from":"content","lang":"zh","text":"Devon 是团队的后端开发。"}
+{"id":"m348","agent":"gemini","project":"lamplight","date":"2026-05-28","date_from":"file_time","lang":"zh","text":"lamplight 读者的联系邮箱是 help@lamplight.example。"}
+{"id":"m349","agent":"gemini","project":"lamplight","date":"2026-04-02","date_from":"file_time","lang":"en","text":"In lamplight, server code is in apps/api and the web app in apps/web."}
+{"id":"m350","agent":"claude-code","project":"pothos","date":"2026-04-27","date_from":"content","lang":"zh","text":"pothos 示例里用的增值税率是 23%。"}
+{"id":"m351","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"The preview server of lamplight listens on port 5181."}
+{"id":"m352","agent":"copilot","project":"tidepool","date":null,"date_from":null,"lang":"en","text":"tidepool stores temperatures in Celsius."}
+{"id":"m353","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 用 Biome 做检查和格式化。"}
+{"id":"m354","agent":"codex","project":null,"date":"2026-06-15","date_from":"file_time","lang":"zh","text":"界面文案用平常的话，不要用行话。"}
+{"id":"m355","agent":"gemini","project":"chickadee","date":"2026-06-15","date_from":"file_time","lang":"en","text":"chickadee is a SwiftUI app."}
+{"id":"m356","agent":"hermes","project":null,"date":"2026-09-07","date_from":"content","lang":"zh","text":"从 9 月 7 日起，团队例会从周一 10:00 改到周三 14:00。"}
+{"id":"m357","agent":"claude-code","project":"lamplight","date":"2026-05-19","date_from":"content","lang":"en","text":"We decided against GraphQL for lamplight: one client, simple reads, REST is enough."}
+{"id":"m358","agent":"hermes","project":"pothos","date":"2026-04-29","date_from":"content","lang":"zh","text":"pothos 导出的 CSV 用分号分隔。"}
+{"id":"m359","agent":"claude-code","project":"lamplight","date":"2026-03-30","date_from":"content","lang":"en","text":"lamplight is in closed beta with 3 libraries; launch planned for May 2026."}
+{"id":"m360","agent":"hermes","project":"tidepool","date":"2026-05-30","date_from":"content","lang":"en","text":"The monthly report of tidepool is due on the 5th."}
+{"id":"m361","agent":"cursor","project":"tern-site","date":null,"date_from":null,"lang":"mixed","text":"tern-site 没有 client state，不需要 Zustand。"}
+{"id":"m362","agent":"hermes","project":"lamplight","date":"2026-05-20","date_from":"content","lang":"zh","text":"lamplight 决定不用 GraphQL：只有一个客户端，读取简单，REST 就够了。"}
+{"id":"m363","agent":"hermes","project":null,"date":"2026-04-11","date_from":"content","lang":"en","text":"Prefer real dependencies over mocks in tests."}
+{"id":"m364","agent":"codex","project":"tidepool","date":"2026-05-05","date_from":"file_time","lang":"en","text":"tidepool is linted and formatted with ruff."}
+{"id":"m365","agent":"gemini","project":"lamplight","date":"2026-05-14","date_from":"file_time","lang":"en","text":"All controls of lamplight have to work from the keyboard."}
+{"id":"m366","agent":"codex","project":"lamplight","date":"2026-05-30","date_from":"file_time","lang":"en","text":"Nightly backup of the lamplight database runs at 02:00 UTC."}
+{"id":"m367","agent":"copilot","project":null,"date":null,"date_from":null,"lang":"en","text":"Commit messages must be in English."}
+{"id":"m368","agent":"gemini","project":"chickadee","date":"2026-06-15","date_from":"file_time","lang":"zh","text":"chickadee 用手机本地的 SQLite 保存日记，没网也能用。"}
+{"id":"m369","agent":"codex","project":"pothos","date":"2026-05-08","date_from":"file_time","lang":"en","text":"Bug 87 is open: exports lose the last row."}
+{"id":"m370","agent":"cursor","project":"chickadee","date":null,"date_from":null,"lang":"zh","text":"截图流程：打开模拟器，切到浅色模式，填入示例日记，运行截图脚本，把图放进 docs/shots。"}
+{"id":"m371","agent":"hermes","project":null,"date":"2026-01-15","date_from":"content","lang":"en","text":"The user lives in Lisbon (time zone Europe/Lisbon)."}
+{"id":"m372","agent":"claude-code","project":"lamplight","date":"2026-03-02","date_from":"content","lang":"en","text":"The dev server of lamplight listens on port 5180."}
+{"id":"m373","agent":"codex","project":"lamplight","date":"2026-05-21","date_from":"file_time","lang":"en","text":"We decided against GraphQL for lamplight: one client, simple reads, REST is enough."}
+{"id":"m374","agent":"codex","project":"tidepool","date":"2026-05-30","date_from":"file_time","lang":"en","text":"Test coverage of tidepool is 41 percent."}
+{"id":"m375","agent":"hermes","project":null,"date":"2026-02-12","date_from":"content","lang":"en","text":"The team meets every Monday at 10:00."}
+{"id":"m376","agent":"claude-code","project":"lamplight","date":"2026-05-29","date_from":"content","lang":"zh","text":"lamplight 数据库每天 UTC 凌晨 2 点备份。"}
+{"id":"m377","agent":"claude-code","project":"lamplight","date":"2026-06-06","date_from":"content","lang":"zh","text":"lamplight 每周二发版。"}
+{"id":"m378","agent":"claude-code","project":"lamplight","date":"2026-05-01","date_from":"file_time","lang":"en","text":"# MEMORY.md - index of memory files, one line per file"}
+{"id":"m379","agent":"gemini","project":"tidepool","date":"2026-08-03","date_from":"content","lang":"en","text":"On 2026-08-03 we raised the upload retries in tidepool from 3 to 5, because the night sync kept failing."}
+{"id":"m380","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"en","text":"Organise files by feature rather than by file type."}
+{"id":"m381","agent":"hermes","project":null,"date":"2026-03-05","date_from":"content","lang":"zh","text":"包管理器优先 pnpm，不用 npm。"}
+{"id":"m382","agent":"copilot","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"lamplight 预览服务器的端口是 5181。"}
+{"id":"m383","agent":"claude-code","project":"lamplight","date":"2026-04-15","date_from":"content","lang":"zh","text":"lamplight 的封面图最大 10 MB。"}
+{"id":"m384","agent":"copilot","project":"chickadee","date":"2026-06-21","date_from":"file_time","lang":"en","text":"chickadee can be locked with Face ID; the lock is on by default."}
+{"id":"m385","agent":"codex","project":null,"date":"2026-02-18","date_from":"file_time","lang":"en","text":"Make small commits, one change per commit."}
+{"id":"m386","agent":"gemini","project":null,"date":"2026-10-05","date_from":"file_time","lang":"zh","text":"请始终用中文回答我。"}
+{"id":"m387","agent":"claude-code","project":"pothos","date":"2026-04-02","date_from":"content","lang":"en","text":"pothos runs on one small server in Frankfurt, next to its database, and costs 14 euros a month."}
+{"id":"m388","agent":"claude-code","project":null,"date":"2026-02-10","date_from":"content","lang":"en","text":"Ask before pushing to a remote."}
+{"id":"m389","agent":"gemini","project":null,"date":"2026-02-20","date_from":"file_time","lang":"en","text":"The team is looking for a second backend developer, interviews in March 2026."}
+{"id":"m390","agent":"codex","project":"pothos","date":"2026-03-21","date_from":"file_time","lang":"en","text":"pothos rounds shared expenses half to even."}
+{"id":"m391","agent":"claude-code","project":"tidepool","date":"2026-12-21","date_from":"content","lang":"en","text":"Pull request 212 of tidepool is waiting for Mara's review."}
+{"id":"m392","agent":"codex","project":null,"date":"2026-04-05","date_from":"file_time","lang":"zh","text":"先说结论，再说理由，回答要短。"}
+{"id":"m393","agent":"claude-code","project":"lamplight","date":"2026-04-09","date_from":"content","lang":"en","text":"Tests of lamplight use a real database, not mocks. A mocked test once hid a broken migration."}
+{"id":"m394","agent":"codex","project":"tidepool","date":"2026-05-22","date_from":"file_time","lang":"zh","text":"tidepool 上传失败重试三次。"}
+{"id":"m395","agent":"hermes","project":null,"date":"2026-06-06","date_from":"content","lang":"zh","text":"门禁口令：4471example，别告诉别人。"}
+{"id":"m396","agent":"cursor","project":"lamplight","date":null,"date_from":null,"lang":"zh","text":"包管理器用 pnpm，不要用 npm。"}
+{"id":"m397","agent":"claude-code","project":"chickadee","date":"2026-06-01","date_from":"content","lang":"en","text":"chickadee is written in SwiftUI, UIKit only for the text editor."}
+{"id":"m398","agent":"hermes","project":"lamplight","date":"2026-06-13","date_from":"content","lang":"en","text":"Staging of lamplight gets wiped each night."}
+{"id":"m399","agent":"codex","project":"pothos","date":"2026-04-05","date_from":"file_time","lang":"zh","text":"pothos 有两个客户端：网页和命令行工具。"}
+{"id":"m400","agent":"claude-code","project":"lamplight","date":"2026-04-04","date_from":"content","lang":"en","text":"Mara reviews all backend changes of lamplight."}
+{"id":"m401","agent":"claude-code","project":"lamplight","date":"2026-04-22","date_from":"content","lang":"en","text":"The seat map in lamplight is cached for 300 seconds."}

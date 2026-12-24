@@ -15,6 +15,7 @@ export const SOURCE_LABELS: Record<Source, string> = {
   supermemory: "Supermemory",
   cognee: "Cognee",
   markdown: "Markdown",
+  agents: "your agents",
   generic: "Generic",
 };
 
