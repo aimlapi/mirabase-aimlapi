@@ -80,14 +80,14 @@ export async function servePage(job: Job, { idleMs = 30 * 60 * 1000, leaveMs = 5
     }, ms);
   };
 
-  const api: Readonly<Record<string, (body: unknown) => unknown>> = {
-    "GET /api/review": () => ({ version: job.status().version, view: job.view() }),
-    "GET /api/progress": () => job.status(),
-    "POST /api/import": (body) => (job.import(importRequest(body)), job.status()),
-    "POST /api/stop": () => (job.stop(), job.status()),
-    "POST /api/undo": () => (job.undo(), job.status()),
-    "POST /api/close": () => ({}),
-  };
+  const api: ReadonlyMap<string, (body: unknown) => unknown> = new Map<string, (body: unknown) => unknown>([
+    ["GET /api/review", () => ({ version: job.status().version, view: job.view() })],
+    ["GET /api/progress", () => job.status()],
+    ["POST /api/import", (body) => (job.import(importRequest(body)), job.status())],
+    ["POST /api/stop", () => (job.stop(), job.status())],
+    ["POST /api/undo", () => (job.undo(), job.status())],
+    ["POST /api/close", () => ({})],
+  ]);
 
   async function answer(request: IncomingMessage, response: ServerResponse, allowed: Guard): Promise<void> {
     const { url = "", method = "" } = request;
@@ -106,14 +106,15 @@ export async function servePage(job: Job, { idleMs = 30 * 60 * 1000, leaveMs = 5
     }
     const name = `${method} ${url}`;
     const isSession = name === "POST /api/session";
-    if (!isSession && !Object.hasOwn(api, name)) throw new Answer(404, "not_found");
+    const call = api.get(name);
+    if (!isSession && typeof call !== "function") throw new Answer(404, "not_found");
     const body = method === "POST" ? await read(request) : undefined;
     let result: unknown;
     if (isSession) {
       const token = allowed.exchange(isObject(body) ? body.code : undefined);
       if (token === undefined) throw new Answer(401, "code");
       result = { token };
-    } else result = api[name]?.(body);
+    } else if (typeof call === "function") result = call(body);
     endAfter(name === "POST /api/close" ? leaveMs : idleMs);
     send(response, 200, result);
   }
