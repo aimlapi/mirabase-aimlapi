@@ -4,8 +4,6 @@
 
 Claude Code 在 `launch.md` 里把发布日从周五改到周一。等 Mirabase 完成索引后，在 Codex 的新会话里问“什么时候发布？”即使看不到之前的对话，Codex 也能回答“**周一**”，并引用修改后的文件版本。[用 Docker Compose 试一次交接](../mcp.md#pick-up-the-starter-demo)。
 
-<p align="center"><a href="https://mirabase.io"><img src="https://mirabase.io/media/christmas-2026.gif" alt="Mirabase 祝你圣诞快乐" width="360"></a></p>
-
 **输入 token 减少 82%，准确率达到全量上下文的 96%。** 在 Claude Haiku 作答的 1,540 道非对抗 [LoCoMo](#基准评测) 题目上，Mirabase 上下文包每题平均输入 token 减少 82%（5,510 对 31,299），准确率达到全量上下文的 96%（82.92% 对 86.10%）。在留出的合成项目问题集上，Mirabase 上下文包共用 8,829 个 token 答对全部 22 题，前 20 段落检索用 18,856 个 token 答对 18 题。在 EverOS 评测框架的 1,540 道 LoCoMo 题目上，各系统使用同一回答模型（gpt-4.1-mini），Mirabase 得分 82.21%，领先 EverMemOS 论文（arXiv 2601.02163，表 1）报告的 MemOS（80.76%）和 Mem0（64.20%）。
 
 [本机运行](#在单个容器中运行) · [接入 Agent](#接入-agent-或代码) · [自托管部署](#部署) · [查看基准评测](../benchmarks.md)

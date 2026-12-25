@@ -4,8 +4,6 @@
 
 Claude Code verschiebt in `launch.md` den Veröffentlichungstermin von Freitag auf Montag. Sobald Mirabase die Änderung indexiert hat, fragst du Codex in einem neuen Chat nach dem Termin. Codex kann **Montag** nennen und die genaue Dateiversion als Quelle angeben, ohne den bisherigen Chat zu kennen. [Probiere die Übergabe mit Docker Compose aus](../mcp.md#pick-up-the-starter-demo).
 
-<p align="center"><a href="https://mirabase.io"><img src="https://mirabase.io/media/christmas-2026.gif" alt="Frohe Weihnachten von Mirabase" width="360"></a></p>
-
 **82% weniger Eingabe-Tokens, 96% der Genauigkeit des vollständigen Kontexts.** Bei 1.540 nicht-adversarialen [LoCoMo](#benchmarks)-Fragen, beantwortet von Claude Haiku, brauchten die Kontextpakete von Mirabase 82% weniger Eingabe-Tokens pro Frage (5.510 statt 31.299) und hielten 96% der Genauigkeit des vollständigen Kontexts (82,92% gegenüber 86,10%). Auf einem zurückgehaltenen synthetischen Projekt-Fragensatz beantworteten die Kontextpakete von Mirabase alle 22 von 22 Fragen mit insgesamt 8.829 Tokens, während die Suche nach den 20 besten Passagen 18 von 22 mit 18.856 beantwortete. Im EverOS-Evaluierungs-Framework erreichte Mirabase auf 1.540 LoCoMo-Fragen mit demselben Antwortmodell für jedes System (gpt-4.1-mini) 82,21% und lag damit über den 80,76% für MemOS und den 64,20% für Mem0, die das EverMemOS-Paper (arXiv 2601.02163, Tabelle 1) angibt.
 
 [Lokal ausführen](#in-einem-einzelnen-container-ausführen) · [Agenten verbinden](#agenten-oder-code-verbinden) · [Mirabase selbst hosten](#deployment) · [Benchmarks ansehen](../benchmarks.md)

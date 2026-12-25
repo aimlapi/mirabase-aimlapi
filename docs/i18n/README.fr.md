@@ -4,8 +4,6 @@
 
 Dans `launch.md`, Claude Code reporte la sortie du vendredi au lundi. Une fois la modification indexée par Mirabase, ouvrez une nouvelle conversation avec Codex et demandez-lui la date de sortie. Codex peut répondre **« lundi »** et citer la version exacte du fichier sans avoir lu la conversation précédente. [Essayez ce passage de relais avec Docker Compose](../mcp.md#pick-up-the-starter-demo).
 
-<p align="center"><a href="https://mirabase.io"><img src="https://mirabase.io/media/christmas-2026.gif" alt="Joyeux Noël de la part de Mirabase" width="360"></a></p>
-
 **82 % de tokens d'entrée en moins, 96 % de l'exactitude du contexte complet.** Sur 1 540 questions non adverses de [LoCoMo](#benchmarks), avec Claude Haiku pour répondre, les packs de contexte de Mirabase ont utilisé 82 % de tokens d'entrée en moins par question (5 510 au lieu de 31 299) et conservé 96 % de l'exactitude du contexte complet (82,92 % contre 86,10 %). Sur un jeu de questions mis de côté portant sur un projet synthétique, les packs de contexte de Mirabase ont répondu aux 22 questions sur 22 avec 8 829 tokens au total, là où la recherche des 20 meilleurs passages en a réussi 18 sur 22 avec 18 856. Dans le framework d'évaluation EverOS, sur 1 540 questions de LoCoMo et avec le même modèle de réponse pour tous les systèmes (gpt-4.1-mini), Mirabase a obtenu 82,21 %, au-dessus des 80,76 % de MemOS et des 64,20 % de Mem0 que rapporte l'article EverMemOS (arXiv 2601.02163, tableau 1).
 
 [Lancer en local](#lancer-dans-un-seul-conteneur) · [Connecter un agent](#connecter-votre-agent-ou-votre-code) · [Auto-héberger Mirabase](#déploiement) · [Voir les benchmarks](../benchmarks.md)

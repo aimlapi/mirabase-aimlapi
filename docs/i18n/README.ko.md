@@ -4,8 +4,6 @@
 
 Claude Code가 `launch.md`에서 출시일을 금요일에서 월요일로 변경합니다. Mirabase가 변경 사항을 색인한 뒤 새 채팅에서 Codex에 출시일을 물어보세요. Codex는 이전 대화를 읽지 않고도 **월요일**이라고 답하고 근거가 된 파일 버전을 제시할 수 있습니다. [Docker Compose로 인수인계 체험하기](../mcp.md#pick-up-the-starter-demo).
 
-<p align="center"><a href="https://mirabase.io"><img src="https://mirabase.io/media/christmas-2026.gif" alt="Mirabase가 전하는 메리 크리스마스" width="360"></a></p>
-
 **입력 토큰 82% 절감, 전체 컨텍스트 정확도의 96%.** Claude Haiku가 답변한 [LoCoMo](#벤치마크)의 비적대적 질문 1,540개에서 Mirabase 컨텍스트 팩은 질문당 입력 토큰을 82% 줄였고(31,299개 대신 5,510개), 전체 컨텍스트 정확도의 96%를 유지했습니다(86.10% 대비 82.92%). 합성 프로젝트 홀드아웃 질문 세트에서는 Mirabase 컨텍스트 팩이 총 8,829 토큰으로 22문항을 모두 맞혔고, 상위 20개 구절 검색은 18,856 토큰으로 22문항 중 18문항을 맞혔습니다. EverOS 평가 프레임워크의 LoCoMo 1,540문항에서 모든 시스템에 같은 답변 모델(gpt-4.1-mini)을 사용했을 때 Mirabase는 82.21%를 기록해, EverMemOS 논문(arXiv 2601.02163, 표 1)이 보고한 MemOS 80.76%와 Mem0 64.20%를 앞섰습니다.
 
 [로컬에서 실행하기](#하나의-컨테이너에서-실행하기) · [에이전트 연결하기](#에이전트나-코드-연결하기) · [Mirabase 셀프 호스팅하기](#배포) · [벤치마크 보기](../benchmarks.md)
