@@ -39,7 +39,7 @@ These need no engine, key or network call:
 
 ## Projects
 
-Small projects you can run in a few minutes, each with a README, a `.env.example` and one command. The framework
+Small projects you can run in a few minutes, each with a README and one command. The framework
 integrations they use are in [integrations/](../integrations/README.md).
 
 | Example | Stack | Shows | One command |
@@ -49,6 +49,7 @@ integrations they use are in [integrations/](../integrations/README.md).
 | [branch-review](branch-review/) | Node, Vercel AI SDK | An agent works on a branch; review the diff; merge | `pnpm start` |
 | [propose-and-approve](propose-and-approve/) | TypeScript SDK | Review one agent edit, reject another and handle a stale proposal | `pnpm start` |
 | [per-user-memory](per-user-memory/) | Node, Vercel AI SDK | A Space per end user (`ext:` ids), memory middleware | `pnpm start` |
+| [migrate-from-mem0](migrate-from-mem0/) | Bash, Node, curl, jq | Import a Mem0 export, recall per user and repeat the import | `bash examples/migrate-from-mem0/run.sh` |
 | [research-assistant](research-assistant/) | Python, LlamaIndex | Cited answers, a versioned report file | `uv run --env-file .env research.py` |
 | [mcp-setup](mcp-setup/) | MCP | Claude Code, Cursor, VS Code, Claude Desktop configs; prompt pack | `pnpm start` |
 | [coding-agent-memory](coding-agent-memory/) | Node, TypeScript SDK | Project memory for a coding agent: decision records as versioned files, pinned preferences, a cited "why did we choose X?" | `pnpm start` |
@@ -56,7 +57,8 @@ integrations they use are in [integrations/](../integrations/README.md).
 | [battle-training-mcp](battle-training-mcp/) | Node, MCP (Streamable HTTP) | An agent reads a remote MCP server and keeps what it learned as a versioned file in its Space | `pnpm test` |
 | [open-multi-agent](open-multi-agent/) | Node, `@open-multi-agent/core`, TypeScript SDK | A `MemoryStore` in one file to copy: agents in two processes share memory, and a reviewer in a third approves an action | `pnpm start` |
 
-From the repository root, once, in this order:
+For `migrate-from-mem0`, run its command from the repository root after [Before you start](#before-you-start).
+For the other projects, run these setup steps once from the repository root:
 
 ```sh
 pnpm install                                      # 1. the core workspace (needed to pack the SDK)

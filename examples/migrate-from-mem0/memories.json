@@ -1,0 +1,44 @@
+{
+  "count": 5,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "cc731bc2-06fa-457b-b297-000000000001",
+      "memory": "Prefers dark roast coffee",
+      "user_id": "lina",
+      "categories": ["coffee", "preferences"],
+      "metadata": null,
+      "created_at": "2025-03-02T09:15:00Z",
+      "updated_at": "2025-03-02T09:15:00Z"
+    },
+    {
+      "id": "cc731bc2-06fa-457b-b297-000000000002",
+      "memory": "Brews coffee in a French press",
+      "user_id": "lina",
+      "categories": ["coffee"],
+      "created_at": "2025-03-03T08:00:00Z"
+    },
+    {
+      "id": "cc731bc2-06fa-457b-b297-000000000003",
+      "memory": "Prefers light roast coffee",
+      "user_id": "dev",
+      "categories": ["coffee", "preferences"],
+      "created_at": "2025-03-04T10:30:00Z"
+    },
+    {
+      "id": "cc731bc2-06fa-457b-b297-000000000004",
+      "memory": "Brews coffee with a pour-over dripper",
+      "user_id": "dev",
+      "categories": ["coffee"],
+      "created_at": "2025-03-05T07:10:00Z"
+    },
+    {
+      "id": "cc731bc2-06fa-457b-b297-000000000005",
+      "memory": "Has a coffee tasting booked for Saturday",
+      "user_id": "dev",
+      "expiration_date": "2025-03-09",
+      "created_at": "2025-03-06T11:00:00Z"
+    }
+  ]
+}
