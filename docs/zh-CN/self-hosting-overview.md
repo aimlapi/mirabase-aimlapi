@@ -73,7 +73,7 @@ docker compose -f compose.quickstart.yml exec engine node dist/starter/main.js d
 
 ```bash
 export OPENAI_API_KEY=...   # or ANTHROPIC_API_KEY, GEMINI_API_KEY, DASHSCOPE_API_KEY, OPENROUTER_API_KEY,
-                            # MISTRAL_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY; skip this line for Ollama or LM Studio
+                            # MISTRAL_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, AIMLAPI_API_KEY; skip this line for Ollama or LM Studio
 ./scripts/setup-models.sh   # writes the settings, restarts the engine, and checks each model with a live call
 ```
 

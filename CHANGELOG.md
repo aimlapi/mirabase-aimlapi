@@ -84,6 +84,10 @@ Template for each release. Keep the headings in this order and leave out the emp
 
 ### Added
 
+- `scripts/setup-models.sh`: an `aimlapi` preset for AI/ML API, an OpenAI-compatible gateway
+  (`https://api.aimlapi.com/v1`). It is found by `AIMLAPI_API_KEY` in the shell or chosen with `--provider aimlapi`,
+  answers with `openai/gpt-6-luna` and reads text in images with the same model. It is the last preset in
+  `deploy/models/presets.json`, so a shell that also holds another provider's key still gets that provider first.
 - TypeScript SDK, `@mirabase/vercel-ai` and `@mirabase/mastra`: `saveContext()` and `restoreContext()` carry the context sent
   so far in a conversation over a restart or to another server, as plain JSON that holds memory text. The Python SDK has
   the same as `save_context()` and `restore_context()`, and `asave_context()` and `arestore_context()` for `asyncio`. A

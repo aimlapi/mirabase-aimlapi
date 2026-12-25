@@ -371,6 +371,7 @@ with a live key and the deep check passed; it stays empty until then, and the se
 | deepseek | `deepseek-flash` | DeepSeek's [pricing page](https://api-docs.deepseek.com/quick_start/pricing): listed, thinking by default |
 | groq | `openai/gpt-oss-120b`; transcription `whisper-large-v3-turbo` | Groq's [models page](https://console.groq.com/docs/models): both production models |
 | mistral | `mistral-small-latest` | Mistral's [Small 4 announcement](https://mistral.ai/news/mistral-small-4/) (`mistral-small-2603`, text and image input). The alias itself is not on Mistral's models page; only a live check confirms it |
+| aimlapi | `openai/gpt-6-luna` | AI/ML API's public [model list](https://api.aimlapi.com/v1/models?include=all) (no key), on 2026-12-25 when the preset was added: listed with type `openai/chat-completions`, image input, tools, structured output and reasoning |
 
 ### Rehearsing a release
 

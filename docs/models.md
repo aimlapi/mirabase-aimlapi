@@ -14,7 +14,7 @@ Compose file starts for you (the database, the embedding model, the vector index
 | Stack | The starter (`compose.quickstart.yml`) | The one-machine stack (`./scripts/self-host.sh up`) |
 | Embeddings | The bundled Qwen3-Embedding-0.6B on the CPU: nothing to do | The bundled model for a few hundred files. For a larger import, a faster embedder chosen before you import: Ollama on the same Mac (`--embedding ollama`), a GPU (`compose.gpu.yml`) or a hosted one (`--embedding openai`) |
 | Language model (answers, memories, summaries) | None: files, versions, search and context packs work, answers return `503 answer_not_configured`. Or the stand-in (`--provider stand-in`), which is not a language model, to see the whole loop | One provider key or Ollama, then `./scripts/setup-models.sh`. The presets use each provider's small, cheap model |
-| Text in images and scanned PDFs | Off | On when the provider's model reads images (OpenAI, Anthropic, Gemini, DashScope, OpenRouter, Mistral presets) |
+| Text in images and scanned PDFs | Off | On when the provider's model reads images (OpenAI, Anthropic, Gemini, DashScope, OpenRouter, Mistral, AI/ML API presets) |
 | Speech in audio and video | Off | On with the OpenAI, Groq or DashScope preset, or any OpenAI-compatible transcription server |
 | Reranker | Off | Optional |
 | What you install | Docker, Git, `curl`, `bash` | The same, plus `openssl` |
@@ -135,7 +135,7 @@ container: `MIRABASE_OCR_CMD`. The image ships two.
 
 | Command | Model | Settings |
 |---|---|---|
-| `node /app/dist/recognition/openai-cli.js ocr {input}` | Any OpenAI-compatible chat model that reads images: the OpenAI, Anthropic, Gemini, OpenRouter and Mistral presets use their answer model; locally, an Ollama vision model such as `qwen2.5vl:7b` | `MIRABASE_OCR_BASE_URL`, `MIRABASE_OCR_MODEL`, `MIRABASE_OCR_API_KEY`, each defaulting to the `LLM_*` value |
+| `node /app/dist/recognition/openai-cli.js ocr {input}` | Any OpenAI-compatible chat model that reads images: the OpenAI, Anthropic, Gemini, OpenRouter, Mistral and AI/ML API presets use their answer model; locally, an Ollama vision model such as `qwen2.5vl:7b` | `MIRABASE_OCR_BASE_URL`, `MIRABASE_OCR_MODEL`, `MIRABASE_OCR_API_KEY`, each defaulting to the `LLM_*` value |
 | `node /app/dist/recognition/dashscope-cli.js ocr {input}` | DashScope's `qwen-vl-ocr-2025-11-20` (Singapore region) | `DASHSCOPE_API_KEY` |
 
 A scanned PDF is rendered page by page with poppler, 8 pages per call and at most 200 pages per document
@@ -155,7 +155,7 @@ pieces for long recordings.
 | `node /app/dist/recognition/openai-cli.js asr {input}` | Any OpenAI-compatible `/audio/transcriptions` endpoint: OpenAI's `whisper-1` (OpenAI lists its shutdown for 2027-02-26), Groq's `whisper-large-v3-turbo`, or a local faster-whisper server | `MIRABASE_ASR_BASE_URL`, `MIRABASE_ASR_API_KEY` (default: the `LLM_*` values), `MIRABASE_ASR_MODEL` (default `whisper-1`) |
 | `node /app/dist/recognition/dashscope-cli.js asr {input}` | DashScope's `qwen-audio-3.0-asr-flash` (Singapore region) | `DASHSCOPE_API_KEY` |
 
-The Anthropic, Gemini, OpenRouter, Mistral, DeepSeek and Ollama presets have no transcription. Without it, audio and
+The Anthropic, Gemini, OpenRouter, Mistral, DeepSeek, AI/ML API and Ollama presets have no transcription. Without it, audio and
 video are stored and end `failed` with `not_configured`, like images without OCR.
 
 ### Reranker

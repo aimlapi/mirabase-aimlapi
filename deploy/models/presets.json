@@ -10,6 +10,7 @@
     {"id": "openrouter", "key_env": "OPENROUTER_API_KEY", "alt_key_env": "", "base_url": "https://openrouter.ai/api/v1", "protocol": "openai", "model": "openai/gpt-6-luna", "settings": "LLM_EXTRA_BODY={\"reasoning\":{\"effort\":\"low\"}}", "ocr": "=", "asr": "-", "asr_model": "-", "verified_at": ""},
     {"id": "deepseek", "key_env": "DEEPSEEK_API_KEY", "alt_key_env": "", "base_url": "https://api.deepseek.com/v1", "protocol": "openai", "model": "deepseek-flash", "settings": "LLM_REASONING_EFFORT=low LLM_JSON_RESPONSE_FORMAT=json_object", "ocr": "-", "asr": "-", "asr_model": "-", "verified_at": ""},
     {"id": "groq", "key_env": "GROQ_API_KEY", "alt_key_env": "", "base_url": "https://api.groq.com/openai/v1", "protocol": "openai", "model": "openai/gpt-oss-120b", "settings": "LLM_REASONING_EFFORT=low LLM_JSON_RESPONSE_FORMAT=json_object", "ocr": "-", "asr": "https://api.groq.com/openai/v1", "asr_model": "whisper-large-v3-turbo", "verified_at": ""},
-    {"id": "mistral", "key_env": "MISTRAL_API_KEY", "alt_key_env": "", "base_url": "https://api.mistral.ai/v1", "protocol": "openai", "model": "mistral-small-latest", "settings": "", "ocr": "=", "asr": "-", "asr_model": "-", "verified_at": ""}
+    {"id": "mistral", "key_env": "MISTRAL_API_KEY", "alt_key_env": "", "base_url": "https://api.mistral.ai/v1", "protocol": "openai", "model": "mistral-small-latest", "settings": "", "ocr": "=", "asr": "-", "asr_model": "-", "verified_at": ""},
+    {"id": "aimlapi", "key_env": "AIMLAPI_API_KEY", "alt_key_env": "", "base_url": "https://api.aimlapi.com/v1", "protocol": "openai", "model": "openai/gpt-6-luna", "settings": "LLM_REASONING_EFFORT=low LLM_JSON_RESPONSE_FORMAT=json_object", "ocr": "=", "asr": "-", "asr_model": "-", "verified_at": ""}
   ]
 }

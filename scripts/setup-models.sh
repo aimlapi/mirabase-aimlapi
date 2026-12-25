@@ -20,7 +20,7 @@
 # it: this script offers to extract their memories when it connects one.
 #
 # What it finds: a provider key in your shell (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY or GOOGLE_API_KEY,
-# DASHSCOPE_API_KEY, OPENROUTER_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY), an Ollama on this machine
+# DASHSCOPE_API_KEY, OPENROUTER_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY, AIMLAPI_API_KEY), an Ollama on this machine
 # (127.0.0.1:11434, or OLLAMA_HOST) and an LM Studio server on this machine (127.0.0.1:1234). One key is enough: the same model answers, distils memories and writes summaries; where the
 # provider can, it also reads text in images and scanned PDFs, and transcribes audio. Embeddings stay on the bundled
 # local model unless you pass --embedding. That model runs on the CPU inside Docker (a few passages a second; on a Mac
@@ -38,8 +38,8 @@
 #   --stack starter|self-host   which deployment (default: the starter when it runs, else self-host when .self-host/ exists)
 #   -p, --project-name NAME     the starter's Compose project, when it runs under another name than mirabase-quickstart
 #                               (as `docker compose -p NAME`; COMPOSE_PROJECT_NAME in the shell or in .env works too)
-#   --provider NAME             openai, anthropic, gemini, dashscope, openrouter, deepseek, groq, mistral, ollama, lmstudio,
-#                               custom, none, stand-in
+#   --provider NAME             openai, anthropic, gemini, dashscope, openrouter, deepseek, groq, mistral, aimlapi, ollama,
+#                               lmstudio, custom, none, stand-in
 #   --llm-model NAME            instead of the preset's model (model names change; the check tells you)
 #   --llm-base-url URL          the endpoint for `custom`; with a named provider, a gateway that speaks its protocol
 #   --llm-protocol P            for `custom`: openai (default; any OpenAI-compatible API), anthropic or gemini
@@ -384,7 +384,7 @@ nothing_found() {
 No provider key in this shell, no Ollama with a chat model on 127.0.0.1:11434 (or at OLLAMA_HOST) and no LM Studio
 server with a chat model on 127.0.0.1:1234. Either
   export OPENAI_API_KEY=…      (or ANTHROPIC_API_KEY, GEMINI_API_KEY, DASHSCOPE_API_KEY, OPENROUTER_API_KEY,
-                                DEEPSEEK_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY) and run this again,
+                                DEEPSEEK_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY, AIMLAPI_API_KEY) and run this again,
   or install Ollama (https://ollama.com), 'ollama pull qwen3:8b', and run this again,
   or start LM Studio's server with a chat model downloaded (Developer, Start server), and run this again,
   or name any OpenAI-compatible endpoint: --provider custom --llm-base-url URL --llm-model NAME --llm-api-key-env VAR
