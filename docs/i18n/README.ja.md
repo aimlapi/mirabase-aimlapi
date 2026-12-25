@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/brand/mirabase-banner-dark.webp" alt="Mirabase" width="600"></p>
+<p align="center"><a href="https://github.com/mirabase/mirabase/blob/main/docs/assets/films/mirabase.mp4"><img src="../assets/films/mirabase.gif" alt="Mirabase: Better context, smarter AI. Many agents. One memory." width="820"></a></p>
 
 **Mirabase は AI エージェントのためのオープンソースのコンテキストシステムです。エージェントにより良いコンテキストを与えるために必要なすべてを備えています。** Context Compiler は、バージョン管理されたファイル、検索可能なナレッジ、長期メモリから、タスクごとに出典付きのコンテキストパックを 1 つ、トークン予算内で生成し、エージェントのネットワーク全体で一貫させます。Claude Code、Codex、Cursor などの MCP クライアントは 1 つの Space を共有し、アプリケーションは REST API または TypeScript、Python、Go の SDK からアクセスします。それぞれが自分の権限を持ちます。Mirabase のライセンスは Apache-2.0 です。セルフホストすることも、同じエンジンと API で動く [Mirabase Cloud](https://mirabase.io) を使うこともできます。
 

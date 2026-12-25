@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/brand/mirabase-banner-dark.webp" alt="Mirabase" width="600"></p>
+<p align="center"><a href="https://github.com/mirabase/mirabase/blob/main/docs/assets/films/mirabase.mp4"><img src="../assets/films/mirabase.gif" alt="Mirabase: Better context, smarter AI. Many agents. One memory." width="820"></a></p>
 
 **Mirabase는 AI 에이전트를 위한 오픈 소스 컨텍스트 시스템입니다. 에이전트에게 더 나은 컨텍스트를 제공하는 데 필요한 모든 것을 갖추고 있습니다.** Context Compiler는 버전 관리되는 파일, 검색 가능한 지식, 장기 메모리를 작업마다 출처가 달린 컨텍스트 팩 하나로 토큰 예산 안에서 만들고, 에이전트 네트워크 전체에서 일관되게 유지합니다. Claude Code, Codex, Cursor 등의 MCP 클라이언트는 하나의 Space를 공유하고, 애플리케이션은 REST API나 TypeScript, Python, Go SDK로 접근하며, 각자 자신의 권한을 가집니다. Mirabase는 Apache-2.0 라이선스입니다. 직접 호스팅하거나, 같은 엔진과 API로 운영되는 [Mirabase Cloud](https://mirabase.io)를 사용할 수 있습니다.
 

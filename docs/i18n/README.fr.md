@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/brand/mirabase-banner-dark.webp" alt="Mirabase" width="600"></p>
+<p align="center"><a href="https://github.com/mirabase/mirabase/blob/main/docs/assets/films/mirabase.mp4"><img src="../assets/films/mirabase.gif" alt="Mirabase: Better context, smarter AI. Many agents. One memory." width="820"></a></p>
 
 **Mirabase est un système de contexte open source pour les agents IA : tout ce dont vous avez besoin pour donner un meilleur contexte à vos agents.** Son Context Compiler transforme des fichiers versionnés, des connaissances interrogeables et une mémoire à long terme en un pack de contexte sourcé par tâche, dans la limite d'un budget de tokens et cohérent dans tout votre réseau d'agents. Claude Code, Codex, Cursor et tout autre client MCP partagent un Space, et les applications y accèdent par l'API REST ou les SDK TypeScript, Python et Go, chacun avec ses propres permissions. Mirabase est sous licence Apache-2.0 : hébergez-le vous-même ou utilisez [Mirabase Cloud](https://mirabase.io), qui exécute le même moteur et la même API.
 
